@@ -250,8 +250,9 @@ class ListController extends Controller
 
         // The shapes of the three fields, written here so the generated
         // description declares them. Their own messages are never returned:
-        // any failure is the one place refusal.
-        $shape = Validator::make($request->all(), [
+        // any failure is the one place refusal. Only the body is read: a
+        // place in the query string is not a place.
+        $shape = Validator::make($request->post(), [
             /** Put the item first or last in the list. Send only this field, or only "before", or only "after". */
             'to'     => ['sometimes', 'string', 'in:first,last'],
             /** The id of another item of this list; the item goes immediately before it. */
@@ -259,7 +260,7 @@ class ListController extends Controller
             /** The id of another item of this list; the item goes immediately after it. */
             'after'  => ['sometimes', 'string'],
         ]);
-        $place = MovePlace::fromInput($request->all());
+        $place = MovePlace::fromInput($request->post());
         if ($shape->fails() || $place === null) {
             return ListResponses::invalidPlace();
         }

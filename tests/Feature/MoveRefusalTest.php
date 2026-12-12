@@ -230,6 +230,35 @@ class MoveRefusalTest extends TestCase
         $this->assertSame([$this->ids['Bread'], $this->ids['Eggs'], $this->ids['Milk']], array_column($response->json('items'), 'id'), 'the second move took place');
     }
 
+    #[Test]
+    public function the_place_is_read_from_the_body_only(): void
+    {
+        $bread = $this->ids['Bread'];
+
+        // A place named only in the address is not a place in the body.
+        $this->assertRefused(
+            fn () => $this->postJson($this->url($this->listId, $bread) . '?to=first', []),
+            400,
+            self::PLACE,
+            'a place in the query string with an empty body'
+        );
+        $this->assertRefused(
+            fn () => $this->postJson($this->url($this->listId, $bread) . '?after=' . $this->milk(), []),
+            400,
+            self::PLACE,
+            'a neighbour in the query string with an empty body'
+        );
+
+        // A key in the address is ignored like any other key outside the body.
+        $response = $this->postJson($this->url($this->listId, $bread) . '?after=' . $this->milk(), ['to' => 'first']);
+        $response->assertStatus(200);
+        $this->assertSame(
+            [$bread, $this->milk(), $this->ids['Eggs']],
+            array_column($response->json('items'), 'id'),
+            'the body\'s place is used, whatever the query string says'
+        );
+    }
+
     // ---------------------------------------------------------------
     // the moved item and the neighbour
     // ---------------------------------------------------------------
