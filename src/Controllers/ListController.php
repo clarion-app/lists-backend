@@ -4,11 +4,13 @@ namespace ClarionApp\ListsBackend\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use ClarionApp\ListsBackend\Http\ListResponses;
 use ClarionApp\ListsBackend\Http\Rules\PlainName;
 use ClarionApp\ListsBackend\Items\ItemChanges;
 use ClarionApp\ListsBackend\Items\ItemNotFound;
+use ClarionApp\ListsBackend\Items\ItemOrder;
 use ClarionApp\ListsBackend\Items\ListNotFound;
 use ClarionApp\ListsBackend\Models\ItemList;
 use ClarionApp\ListsBackend\Models\Item;
@@ -28,7 +30,7 @@ class ListController extends Controller
      */
     public function index()
     {
-        return response()->json(ItemList::with('items')->get());
+        return ListResponses::lists();
     }
 
     /**
@@ -49,15 +51,25 @@ class ListController extends Controller
             return response()->json(['errors' => $validator->errors()], 400);
         }
 
-        $list = ItemList::create(['name' => $request->name]);
+        $list = DB::transaction(function () use ($request) {
+            $list = ItemList::create(['name' => $request->input('name')]);
 
-        if ($request->has('items')) {
-            foreach ($request->items as $item) {
-                $list->items()->create($item);
+            // Items in the sequence sent, one step apart. Each is built from
+            // explicit attributes only, so a position or any other key in an
+            // entry is ignored.
+            $now = ItemOrder::nowMicros();
+            foreach (array_values((array) $request->input('items', [])) as $i => $entry) {
+                Item::create([
+                    'name'         => $entry['name'],
+                    'item_list_id' => $list->getKey(),
+                    'position'     => $now + $i * ItemOrder::STEP,
+                ]);
             }
-        }
 
-        return $list->load('items');
+            return $list;
+        });
+
+        return ListResponses::list($list, 201);
     }
 
     /**
@@ -67,8 +79,12 @@ class ListController extends Controller
      */
     public function show($id)
     {
-        $list = ItemList::with('items')->findOrFail($id);
-        return response()->json($list);
+        $list = ItemList::query()->whereKey($id)->first();
+        if ($list === null) {
+            return ListResponses::listNotFound();
+        }
+
+        return ListResponses::list($list);
     }
 
     /**
@@ -80,7 +96,10 @@ class ListController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $list = ItemList::findOrFail($id);
+        $list = ItemList::query()->whereKey($id)->first();
+        if ($list === null) {
+            return ListResponses::listNotFound();
+        }
 
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|required|string|max:255',

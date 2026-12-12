@@ -254,6 +254,53 @@ class NotFoundTest extends TestCase
         );
     }
 
+    // ---------------------------------------------------------------
+    // the list routes: show and whole-list save
+    // ---------------------------------------------------------------
+
+    #[Test]
+    public function showing_an_unknown_or_removed_list_answers_the_list_404(): void
+    {
+        $removed = $this->removedListId();
+        $before = $this->snapshot();
+
+        $this->assertNotFound(
+            $this->getJson($this->api("/lists/{$this->unknownId()}")),
+            self::NO_LIST,
+            $before,
+            'show, unknown list'
+        );
+        $this->assertNotFound(
+            $this->getJson($this->api("/lists/{$removed}")),
+            self::NO_LIST,
+            $before,
+            'show, removed list'
+        );
+    }
+
+    #[Test]
+    public function saving_an_unknown_or_removed_list_answers_the_list_404_and_writes_nothing(): void
+    {
+        $removed = $this->removedListId();
+        $before = $this->snapshot();
+        $body = ['name' => 'Renamed', 'items' => [['name' => 'Bread'], ['name' => 'Milk']]];
+
+        foreach (['PUT', 'PATCH'] as $method) {
+            $this->assertNotFound(
+                $this->json($method, $this->api("/lists/{$this->unknownId()}"), $body),
+                self::NO_LIST,
+                $before,
+                "{$method}, unknown list"
+            );
+            $this->assertNotFound(
+                $this->json($method, $this->api("/lists/{$removed}"), $body),
+                self::NO_LIST,
+                $before,
+                "{$method}, removed list"
+            );
+        }
+    }
+
     #[Test]
     public function a_known_list_with_an_unknown_item_and_a_blank_name_answers_400(): void
     {
