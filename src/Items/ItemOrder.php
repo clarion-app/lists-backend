@@ -91,6 +91,214 @@ final class ItemOrder
         return $after === null ? $now : max($now, $after + self::STEP);
     }
 
+    /** The most neighbours an ordinary re-spacing re-places. */
+    public const RESPACE_LIMIT = 64;
+
+    /** The gap, in microseconds, a re-spacing aims to leave between items. */
+    public const RESPACE_GAP = 32;
+
+    /** A position strictly between $lo and $hi, or null when there is no room. */
+    public static function between(int $lo, int $hi): ?int
+    {
+        if ($hi - $lo < 2) {
+            return null;
+        }
+
+        return $lo + intdiv($hi - $lo, 2);
+    }
+
+    /**
+     * The positions to write, keyed by item id, to put $moved before index $k
+     * of $others (the list's live items without it, in list order). In the
+     * ordinary case only the moved item is placed: one step before the first
+     * item, as an add would be after the last, or midway between its new
+     * neighbours. Neighbours without a stored position are compared by their
+     * derived value and never written, unless a re-spacing takes them in.
+     *
+     * @param list<Item> $others
+     * @return array<string, int>
+     */
+    public static function placeFor(array $others, int $k, Item $moved, int $now): array
+    {
+        $others = array_values($others);
+        $n = count($others);
+        if ($n === 0) {
+            return [];
+        }
+
+        $id = (string) $moved->getKey();
+        $k = max(0, min($k, $n));
+
+        if ($k === 0) {
+            return [$id => self::effective($others[0]) - self::STEP];
+        }
+        if ($k === $n) {
+            return [$id => self::next(self::effective($others[$n - 1]), $now)];
+        }
+
+        $between = self::between(self::effective($others[$k - 1]), self::effective($others[$k]));
+        if ($between !== null) {
+            return [$id => $between];
+        }
+
+        return self::respace($others, $k, $moved);
+    }
+
+    /**
+     * The positions to write, keyed by item id, when there is no room for
+     * $moved before index $k of $others: the moved item and a window of its
+     * nearest neighbours, re-placed so the order is exactly the one asked for.
+     *
+     * 1. Widen the window one neighbour at a time, left then right, taking at
+     *    most RESPACE_LIMIT; stop at the first window that reaches an end of
+     *    the list (placed one step apart against the other bound) or whose
+     *    bounds leave RESPACE_GAP per item (spread evenly).
+     * 2. Otherwise the first such window whose bounds leave at least one
+     *    microsecond per item (spread evenly).
+     * 3. Otherwise the neighbours nearest the gap are packed within a
+     *    microsecond of each other: the whole packed run around the gap is
+     *    re-placed, widening past it as in 1 when its bounds are too close.
+     *    A run that is the whole list is placed one step apart from its
+     *    first position.
+     *
+     * @param list<Item> $others
+     * @return array<string, int>
+     */
+    public static function respace(array $others, int $k, Item $moved): array
+    {
+        $others = array_values($others);
+        $n = count($others);
+        if ($n === 0) {
+            return [];
+        }
+        $k = max(0, min($k, $n));
+
+        $effective = array_map([self::class, 'effective'], $others);
+
+        // Rule 1: a bounded window with room to spare, or one reaching an end.
+        $windows = self::windows($k, $n, $k, $k, self::RESPACE_LIMIT);
+        foreach ($windows as [$left, $right]) {
+            if ($left === 0 || $right === $n) {
+                return self::place($others, $effective, $k, $moved, $left, $right);
+            }
+            $items = $right - $left + 1;
+            if ($effective[$right] - $effective[$left - 1] >= ($items + 1) * self::RESPACE_GAP) {
+                return self::place($others, $effective, $k, $moved, $left, $right);
+            }
+        }
+
+        // Rule 2: the same windows, at least one microsecond per item.
+        foreach ($windows as [$left, $right]) {
+            $items = $right - $left + 1;
+            if ($left > 0 && $right < $n && $effective[$right] - $effective[$left - 1] >= $items + 1) {
+                return self::place($others, $effective, $k, $moved, $left, $right);
+            }
+        }
+
+        // Rule 3: the packed run around the gap, once.
+        $first = max(0, $k - 1);
+        $last = min($n - 1, $k);
+        while ($first > 0 && $effective[$first] - $effective[$first - 1] <= 1) {
+            $first--;
+        }
+        while ($last < $n - 1 && $effective[$last + 1] - $effective[$last] <= 1) {
+            $last++;
+        }
+
+        foreach (self::windows($k, $n, $first, $last + 1, null) as [$left, $right]) {
+            if ($left === 0 || $right === $n) {
+                return self::place($others, $effective, $k, $moved, $left, $right);
+            }
+            $items = $right - $left + 1;
+            if ($effective[$right] - $effective[$left - 1] >= ($items + 1) * self::RESPACE_GAP) {
+                return self::place($others, $effective, $k, $moved, $left, $right);
+            }
+        }
+
+        // Not reached: widening always ends at an end of the list.
+        return self::place($others, $effective, $k, $moved, 0, $n);
+    }
+
+    /**
+     * The windows a re-spacing tries, in order: neighbours $left to $right − 1
+     * of the n others are taken in (the moved item goes before index $k),
+     * starting from the window given and widening one neighbour at a time,
+     * left then right, skipping a side that has reached its end, until both
+     * ends are reached or $limit neighbours are taken in.
+     *
+     * @return list<array{0: int, 1: int}>
+     */
+    private static function windows(int $k, int $n, int $left, int $right, ?int $limit): array
+    {
+        $windows = [[$left, $right]];
+        $leftTurn = true;
+        while (($left > 0 || $right < $n) && ($limit === null || $right - $left < $limit)) {
+            if (($leftTurn && $left > 0) || $right === $n) {
+                $left--;
+            } else {
+                $right++;
+            }
+            $leftTurn = ! $leftTurn;
+            $windows[] = [$left, $right];
+        }
+
+        return $windows;
+    }
+
+    /**
+     * Positions for the moved item and neighbours $left to $right − 1, in
+     * order: one step apart from the first position when the window is the
+     * whole list, one step apart ending one step before the next item when it
+     * reaches the start, one step apart starting one step after the previous
+     * item when it reaches the end, otherwise spread evenly between the items
+     * either side.
+     *
+     * @param list<Item> $others
+     * @param list<int> $effective
+     * @return array<string, int>
+     */
+    private static function place(array $others, array $effective, int $k, Item $moved, int $left, int $right): array
+    {
+        $ids = [];
+        for ($i = $left; $i < $k; $i++) {
+            $ids[] = (string) $others[$i]->getKey();
+        }
+        $ids[] = (string) $moved->getKey();
+        for ($i = $k; $i < $right; $i++) {
+            $ids[] = (string) $others[$i]->getKey();
+        }
+
+        $m = count($ids);
+        $n = count($others);
+        $placed = [];
+        foreach ($ids as $j => $id) {
+            if ($left === 0 && $right === $n) {
+                $placed[$id] = $effective[0] + $j * self::STEP;
+            } elseif ($left === 0) {
+                $placed[$id] = $effective[$right] - ($m - $j) * self::STEP;
+            } elseif ($right === $n) {
+                $placed[$id] = $effective[$left - 1] + ($j + 1) * self::STEP;
+            } else {
+                $placed[$id] = self::spread($effective[$left - 1], $effective[$right], $j, $m);
+            }
+        }
+
+        return $placed;
+    }
+
+    /**
+     * Slot $j of $m spread evenly strictly between $lo and $hi:
+     * lo + intdiv((hi − lo)·(j + 1), m + 1), computed without overflowing.
+     */
+    private static function spread(int $lo, int $hi, int $j, int $m): int
+    {
+        $span = $hi - $lo;
+        $q = intdiv($span, $m + 1);
+        $r = $span % ($m + 1);
+
+        return $lo + $q * ($j + 1) + intdiv($r * ($j + 1), $m + 1);
+    }
+
     /**
      * Positions for a whole-list save's sequence of entries: each slot is the
      * matched live item, or null for an entry that becomes a new item. The

@@ -12,8 +12,10 @@ use ClarionApp\ListsBackend\Models\ItemList;
  */
 final class ItemChanges
 {
-    public function __construct(private readonly ListLock $lock)
-    {
+    public function __construct(
+        private readonly ListLock $lock,
+        private readonly ItemWriter $writer,
+    ) {
     }
 
     /**
@@ -52,9 +54,7 @@ final class ItemChanges
         return $this->lock->write($listId, function (ItemList $list) use ($itemId, $name) {
             $item = $this->liveItem($list, $itemId);
             $item->name = $name;
-            if ($item->isDirty()) {
-                $item->save();
-            }
+            $this->writer->save($item);
 
             return $item;
         });

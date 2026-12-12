@@ -15,8 +15,10 @@ use ClarionApp\ListsBackend\Models\ItemList;
  */
 final class WholeListSave
 {
-    public function __construct(private readonly ListLock $lock)
-    {
+    public function __construct(
+        private readonly ListLock $lock,
+        private readonly ItemWriter $writer,
+    ) {
     }
 
     /**
@@ -132,12 +134,11 @@ final class WholeListSave
                 continue;
             }
 
-            // Name and place together, so a changed item is saved once.
+            // Name and place together, so a changed item is saved once and
+            // publishes only what changed.
             $item->name = $plan['names'][$i];
             $item->position = $positions[$i];
-            if ($item->isDirty()) {
-                $item->save();
-            }
+            $this->writer->save($item);
         }
     }
 }

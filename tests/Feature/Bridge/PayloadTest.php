@@ -2,11 +2,14 @@
 
 namespace Tests\Feature\Bridge;
 
+use ClarionApp\ListsBackend\Items\ItemWriter;
+use ClarionApp\ListsBackend\Models\Item;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\RecordingMultiChain;
+use Tests\Support\ReplicatesRows;
 use Tests\Support\TwoNodes;
 use Tests\TestCase;
 
@@ -19,12 +22,24 @@ use Tests\TestCase;
  *
  * Every published row must be appliable on a peer: its keys are a subset of
  * the table's columns (no relation key), and the keys a peer needs are
- * present (id always, position on every item write, deleted_at on a removal).
+ * present (id always, position on every create, deleted_at on a removal).
+ *
+ * An update of an existing item publishes only the columns it owns: a change
+ * of place exactly id, position and updated_at; a change of name every column
+ * but position; both together the whole row. A peer applies only the keys a
+ * payload carries, so a move and a rename made apart both survive.
  */
 class PayloadTest extends TestCase
 {
     private const ITEMS = 'clarion_app_lists_items';
     private const LISTS = 'clarion_app_lists_item_lists';
+
+    /** Every column of the items table. */
+    private const ALL_COLUMNS = ['id', 'item_list_id', 'name', 'position', 'created_at', 'updated_at', 'deleted_at'];
+    /** What a change of name alone publishes: every column but position. */
+    private const NAME_ONLY = ['id', 'item_list_id', 'name', 'created_at', 'updated_at', 'deleted_at'];
+    /** What a change of place alone publishes. */
+    private const POSITION_ONLY = ['id', 'position', 'updated_at'];
 
     private RecordingMultiChain $chain;
     private string $listId;
@@ -87,6 +102,15 @@ class PayloadTest extends TestCase
         }
     }
 
+    /** @param list<string> $keys */
+    private function assertExactKeys(array $keys, array $data, string $context): void
+    {
+        $actual = array_keys($data);
+        sort($actual);
+        sort($keys);
+        $this->assertSame($keys, $actual, "{$context}: the payload's keys");
+    }
+
     #[Test]
     public function an_add_publishes_exactly_the_new_item_row_with_its_position(): void
     {
@@ -94,18 +118,21 @@ class PayloadTest extends TestCase
         $response->assertStatus(201);
 
         $data = $this->assertOneItemPayload(['id', 'position', 'name', 'item_list_id'], 'add');
+        $this->assertExactKeys(['id', 'item_list_id', 'name', 'position', 'created_at', 'updated_at'], $data, 'add: the whole new row');
         $this->assertSame($response->json('id'), $data['id']);
         $this->assertSame('Bread', $data['name']);
         $this->assertIsInt($data['position']);
     }
 
     #[Test]
-    public function a_rename_publishes_exactly_the_renamed_item_row(): void
+    public function a_rename_publishes_exactly_the_renamed_item_row_without_its_position(): void
     {
         $response = $this->patchJson($this->api("/lists/{$this->listId}/items/{$this->ids['Eggs']}"), ['name' => 'Brown eggs']);
         $response->assertStatus(200);
 
-        $data = $this->assertOneItemPayload(['id', 'position', 'name', 'deleted_at'], 'rename');
+        $data = $this->assertOneItemPayload(['id', 'name', 'deleted_at'], 'rename');
+        $this->assertArrayNotHasKey('position', $data, 'a rename never carries the place');
+        $this->assertExactKeys(self::NAME_ONLY, $data, 'rename');
         $this->assertSame($this->ids['Eggs'], $data['id']);
         $this->assertSame('Brown eggs', $data['name']);
         $this->assertNull($data['deleted_at']);
@@ -117,6 +144,7 @@ class PayloadTest extends TestCase
         $this->deleteJson($this->api("/lists/{$this->listId}/items/{$this->ids['Milk']}"))->assertStatus(204);
 
         $data = $this->assertOneItemPayload(['id', 'position', 'deleted_at'], 'remove');
+        $this->assertExactKeys(self::ALL_COLUMNS, $data, 'remove: the whole row');
         $this->assertSame($this->ids['Milk'], $data['id']);
         $this->assertNotNull($data['deleted_at']);
     }
@@ -193,7 +221,9 @@ class PayloadTest extends TestCase
         $this->assertEqualsCanonicalizing([$ids['Eggs'], $jam, $ids['Butter']], array_keys($published), 'exactly the renamed, the new and the removed item');
         $this->assertCount(3, $this->chain->published, 'nothing else is published');
 
-        $this->assertAppliable(self::ITEMS, $published[$ids['Eggs']], ['id', 'position', 'name', 'deleted_at'], 'renamed');
+        $this->assertAppliable(self::ITEMS, $published[$ids['Eggs']], ['id', 'name', 'deleted_at'], 'renamed');
+        $this->assertArrayNotHasKey('position', $published[$ids['Eggs']], 'renamed only: the place is not carried');
+        $this->assertExactKeys(self::NAME_ONLY, $published[$ids['Eggs']], 'renamed only');
         $this->assertSame('Brown eggs', $published[$ids['Eggs']]['name']);
         $this->assertNull($published[$ids['Eggs']]['deleted_at']);
 
@@ -201,6 +231,7 @@ class PayloadTest extends TestCase
         $this->assertIsInt($published[$jam]['position']);
 
         $this->assertAppliable(self::ITEMS, $published[$ids['Butter']], ['id', 'position', 'deleted_at'], 'removed');
+        $this->assertExactKeys(self::ALL_COLUMNS, $published[$ids['Butter']], 'removed: the whole row');
         $this->assertNotNull($published[$ids['Butter']]['deleted_at']);
     }
 
@@ -217,9 +248,10 @@ class PayloadTest extends TestCase
         ]])->assertStatus(200);
 
         $published = $this->publishedItemsById('reorder');
-        $this->assertArrayHasKey($ids['Bread'], $published);
+        $this->assertEqualsCanonicalizing(array_values($ids), array_keys($published), 'premise: the reorder renumbers every item');
         $bread = $published[$ids['Bread']];
         $this->assertAppliable(self::ITEMS, $bread, ['id', 'position', 'name', 'deleted_at'], 'renamed and moved');
+        $this->assertExactKeys(self::ALL_COLUMNS, $bread, 'renamed and moved: the whole row');
         $this->assertSame('Rye bread', $bread['name'], 'the new name');
         $this->assertSame(
             DB::table(self::ITEMS)->where('id', $ids['Bread'])->value('position'),
@@ -229,8 +261,141 @@ class PayloadTest extends TestCase
         foreach ($published as $id => $data) {
             $this->assertAppliable(self::ITEMS, $data, ['id', 'position'], "placed {$id}");
             $this->assertSame(DB::table(self::ITEMS)->where('id', $id)->value('position'), $data['position'], "{$id}: published as stored");
+            if ($id !== $ids['Bread']) {
+                $this->assertExactKeys(self::POSITION_ONLY, $data, "only re-placed {$id}");
+            }
         }
         $this->assertSame([], $this->chain->payloadsForTable(self::LISTS));
+    }
+
+    #[Test]
+    public function a_whole_list_save_that_only_re_places_publishes_no_name_list_or_removal(): void
+    {
+        [$listId, $ids] = $this->fourItemList();
+
+        $this->putJson($this->api("/lists/{$listId}"), ['name' => 'Shop', 'items' => [
+            ['id' => $ids['Milk'], 'name' => 'Milk'],
+            ['id' => $ids['Bread'], 'name' => 'Bread'],
+            ['id' => $ids['Eggs'], 'name' => 'Eggs'],
+            ['id' => $ids['Butter'], 'name' => 'Butter'],
+        ]])->assertStatus(200);
+
+        $published = $this->publishedItemsById('re-place only');
+        $this->assertArrayHasKey($ids['Eggs'], $published, 'premise: the re-placed item is published');
+        $this->assertSame([], $this->chain->payloadsForTable(self::LISTS));
+        foreach ($published as $id => $data) {
+            $this->assertArrayNotHasKey('name', $data, "{$id}: no name");
+            $this->assertArrayNotHasKey('item_list_id', $data, "{$id}: no list");
+            $this->assertArrayNotHasKey('deleted_at', $data, "{$id}: no removal state");
+            $this->assertExactKeys(self::POSITION_ONLY, $data, "re-placed {$id}");
+            $this->assertSame(DB::table(self::ITEMS)->where('id', $id)->value('position'), $data['position'], "{$id}: published as stored");
+        }
+    }
+
+    /**
+     * The same instance saved twice through the writer: first only its place
+     * changes, then only its name. The second save publishes the name-only
+     * shape, so nothing the first save narrowed is left on the instance.
+     */
+    #[Test]
+    public function an_instance_saved_twice_through_the_writer_publishes_each_change_in_its_own_shape(): void
+    {
+        $writer = app(ItemWriter::class);
+        $item = Item::query()->findOrFail($this->ids['Eggs']);
+
+        $item->position = (int) $item->position + 7;
+        $this->assertTrue($writer->save($item), 'the place change is written');
+        $first = $this->assertOneItemPayload(['id', 'position'], 'first save');
+        $this->assertExactKeys(self::POSITION_ONLY, $first, 'first save: place only');
+        $this->assertSame((int) DB::table(self::ITEMS)->where('id', $this->ids['Eggs'])->value('position'), $first['position']);
+
+        Carbon::setTestNow(Carbon::now()->addSeconds(5));
+        $this->chain->reset();
+
+        $item->name = 'Brown eggs';
+        $this->assertTrue($writer->save($item), 'the name change is written');
+        $second = $this->assertOneItemPayload(['id', 'name'], 'second save');
+        $this->assertExactKeys(self::NAME_ONLY, $second, 'second save: name only, on the same instance');
+        $this->assertSame('Brown eggs', $second['name']);
+        $this->assertNull($second['deleted_at']);
+    }
+
+    /**
+     * A rename's payload, applied on a peer through the real
+     * datastream:new-block, leaves the peer's position as the peer holds it.
+     */
+    #[Test]
+    public function a_rename_payload_leaves_a_peer_rows_position_untouched(): void
+    {
+        $this->chain->reset();
+        $nodes = new TwoNodes($this->chain);
+
+        [$listId, $ids] = $nodes->onNode('a', function () {
+            $response = $this->postJson($this->api('/lists'), ['name' => 'Shared', 'items' => [
+                ['name' => 'Milk'], ['name' => 'Eggs'], ['name' => 'Bread'],
+            ]]);
+            $response->assertStatus(201);
+
+            return [(string) $response->json('id'), array_column($response->json('items'), 'id', 'name')];
+        });
+        $nodes->replayOnBoth();
+
+        $peer = DB::connection(TwoNodes::B)->table(self::ITEMS);
+        $peerPosition = (int) $peer->where('id', $ids['Eggs'])->value('position') + 7;
+        DB::connection(TwoNodes::B)->table(self::ITEMS)->where('id', $ids['Eggs'])->update(['position' => $peerPosition]);
+
+        Carbon::setTestNow(Carbon::now()->addSeconds(5));
+        $this->chain->reset();
+        $nodes->onNode('a', fn () => $this->patchJson($this->api("/lists/{$listId}/items/{$ids['Eggs']}"), ['name' => 'Brown eggs'])->assertOk());
+        $this->assertCount(1, $this->chain->published, 'premise: one payload');
+
+        ReplicatesRows::replay($this->chain->published, TwoNodes::B);
+
+        $row = (array) DB::connection(TwoNodes::B)->table(self::ITEMS)->where('id', $ids['Eggs'])->first();
+        $this->assertSame('Brown eggs', $row['name'], 'the rename applied on the peer');
+        $this->assertSame($peerPosition, (int) $row['position'], 'the peer keeps its own position');
+    }
+
+    /**
+     * A place-only payload, applied on a peer through the real
+     * datastream:new-block, leaves the peer's name and removal state as the
+     * peer holds them.
+     */
+    #[Test]
+    public function a_position_only_payload_leaves_a_peer_rows_name_untouched(): void
+    {
+        $this->chain->reset();
+        $nodes = new TwoNodes($this->chain);
+
+        [$listId, $ids] = $nodes->onNode('a', function () {
+            $response = $this->postJson($this->api('/lists'), ['name' => 'Shared', 'items' => [
+                ['name' => 'Milk'], ['name' => 'Eggs'], ['name' => 'Bread'], ['name' => 'Butter'],
+            ]]);
+            $response->assertStatus(201);
+
+            return [(string) $response->json('id'), array_column($response->json('items'), 'id', 'name')];
+        });
+        $nodes->replayOnBoth();
+
+        DB::connection(TwoNodes::B)->table(self::ITEMS)->where('id', $ids['Eggs'])->update(['name' => 'Duck eggs']);
+
+        Carbon::setTestNow(Carbon::now()->addSeconds(5));
+        $this->chain->reset();
+        $nodes->onNode('a', fn () => $this->putJson($this->api("/lists/{$listId}"), ['name' => 'Shared', 'items' => [
+            ['id' => $ids['Milk'], 'name' => 'Milk'],
+            ['id' => $ids['Bread'], 'name' => 'Bread'],
+            ['id' => $ids['Eggs'], 'name' => 'Eggs'],
+            ['id' => $ids['Butter'], 'name' => 'Butter'],
+        ]])->assertOk());
+        $this->assertNotSame([], $this->chain->published, 'premise: the save published');
+
+        ReplicatesRows::replay($this->chain->published, TwoNodes::B);
+
+        $onB = (array) DB::connection(TwoNodes::B)->table(self::ITEMS)->where('id', $ids['Eggs'])->first();
+        $onA = (array) DB::connection(TwoNodes::A)->table(self::ITEMS)->where('id', $ids['Eggs'])->first();
+        $this->assertSame('Duck eggs', $onB['name'], 'the peer keeps its own name');
+        $this->assertSame((int) $onA['position'], (int) $onB['position'], 'the new place applied on the peer');
+        $this->assertNull($onB['deleted_at']);
     }
 
     #[Test]
