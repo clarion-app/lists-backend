@@ -51,6 +51,8 @@ Each item is answered with `id`, `item_list_id`, `name`, `position` (may be `nul
 
 For a single change, prefer the single-item routes.
 
+Adding and renaming one item read `name` from the body only (JSON, or a form body): a `name` sent only in the query string (`?name=…`) is refused exactly as a missing name is (`400`, `An item needs a name.`), and a name in the body is used whatever the query string says.
+
 ### Moving an item
 
 `POST lists/{list_id}/items/{item_id}/move` with exactly one of:
@@ -73,7 +75,7 @@ Where the item goes:
 - **First**: one step (1000 µs) before the first item. **Last**: after the last item, by the same rule as an add (so a move to last and an add made on two nodes while apart are ordered by the time each was made).
 - **Before or after an item**: midway between the new neighbours. Only the moved item's row is written.
 - **No room left between the new neighbours** (after about ten moves into the same gap of a list made in one request): the moved item and at most 64 nearby items are re-placed, spread out again, never every item and never both the list's first and last item. Only their places change; the order is exactly the one asked for.
-- **Exception, once**: when the items around the gap leave less than a microsecond each for at most 64 of them (for example items created in the same second before item positions existed, which all share one place, or a clone of such a list), the first move into that group re-places the whole group once, and every item when they all share one place. A 500-item list created in one second before positions existed is re-placed whole by its first move into the middle; moves to first or last never re-place anything. After that, moves are within the limit of 64 again.
+- **Exception, once**: when the items around the gap leave less than a microsecond each for at most 64 of them (for example items created in the same second before item positions existed, which all share one place, or a clone of such a list), the first move into that group re-places the whole group once, and every item when the group is the whole list (they all share one place, or each is within a microsecond of the next). A 500-item list created in one second before positions existed is re-placed whole by its first move into the middle; moves to first or last never re-place anything. After that, moves are within the limit of 64 again.
 
 The assistant is offered the move as "Move one item to another place in a list." with the three body fields (`to`, `before`, `after`). It is a `POST`, so the assistant does not ask for a confirmation.
 

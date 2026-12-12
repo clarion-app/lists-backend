@@ -385,6 +385,30 @@ class RespaceTest extends TestCase
     }
 
     #[Test]
+    public function a_500_item_list_one_microsecond_apart_is_one_packed_group_re_placed_whole_once_then_moves_stay_bounded(): void
+    {
+        // No two items share a place, but no window of 64 neighbours leaves a
+        // microsecond per item: the whole list is one packed group.
+        $base = 1796115600000000;
+        [$listId, $order] = $this->listOfRows(array_map(fn (int $i) => $base + $i, range(0, 499)));
+
+        // The first item leaves the others one microsecond apart throughout,
+        // so the packed group around the gap is every other item.
+        $written = $this->moveAndCheck($listId, $order, $order[0], ['after' => $order[249]], 'the first item after the 250th', true);
+        $this->assertSame(499, $written, 'the first move into the middle re-places the whole packed group, here the whole list, once (the first item\'s place is kept as the start, so it is not written)');
+
+        [$order] = $this->alternateAfter($listId, $order, '500 re-placed items', 20);
+        for ($i = 0; $i < 10; $i++) {
+            $mover = $order[($i * 37 + 3) % 500];
+            $t = ($i * 101 + 50) % 500;
+            while ($order[$t] === $mover || ($order[$t + 1] ?? null) === $mover) {
+                $t = ($t + 2) % 499;
+            }
+            $this->moveAndCheck($listId, $order, $mover, ['after' => $order[$t]], "500 re-placed items, move {$i} into another gap");
+        }
+    }
+
+    #[Test]
     public function a_move_to_first_in_a_500_item_list_from_before_positions_writes_one_row(): void
     {
         [$listId, $order] = $this->listOfRows(array_fill(0, 500, null));

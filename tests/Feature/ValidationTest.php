@@ -135,6 +135,55 @@ class ValidationTest extends TestCase
         }
     }
 
+    #[DataProvider('routes')]
+    #[Test]
+    public function a_name_sent_only_in_the_query_string_is_refused_as_a_missing_name(string $route): void
+    {
+        $before = $this->snapshot();
+        $url = ($route === 'add' ? $this->addUrl() : $this->renameUrl()) . '?name=Bread';
+        $method = $route === 'add' ? 'POST' : 'PATCH';
+
+        $this->assertRefused($this->json($method, $url, []), 'name', self::NEEDS_A_NAME, $before, "{$route}, JSON body, name in the query string");
+        $this->assertRefused(
+            $this->call($method, $url, [], [], [], ['HTTP_ACCEPT' => 'application/json']),
+            'name',
+            self::NEEDS_A_NAME,
+            $before,
+            "{$route}, empty form body, name in the query string"
+        );
+    }
+
+    #[DataProvider('routes')]
+    #[Test]
+    public function the_name_in_the_body_is_used_whatever_the_query_string_says(string $route): void
+    {
+        $url = ($route === 'add' ? $this->addUrl() : $this->renameUrl()) . '?name=Bread';
+
+        $response = $this->json($route === 'add' ? 'POST' : 'PATCH', $url, ['name' => 'Eggs']);
+
+        $response->assertStatus($route === 'add' ? 201 : 200);
+        $this->assertSame('Eggs', $response->json('name'));
+        $this->assertSame('Eggs', DB::table(self::ITEMS)->where('id', $response->json('id'))->value('name'));
+        $this->assertSame(0, DB::table(self::ITEMS)->where('name', 'Bread')->count(), 'the query string\'s name is stored nowhere');
+    }
+
+    #[DataProvider('routes')]
+    #[Test]
+    public function a_form_encoded_name_in_the_body_is_accepted(string $route): void
+    {
+        $response = $this->call(
+            $route === 'add' ? 'POST' : 'PATCH',
+            $route === 'add' ? $this->addUrl() : $this->renameUrl(),
+            ['name' => 'Eggs'],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/json', 'CONTENT_TYPE' => 'application/x-www-form-urlencoded']
+        );
+
+        $response->assertStatus($route === 'add' ? 201 : 200);
+        $this->assertSame('Eggs', DB::table(self::ITEMS)->where('id', $response->json('id'))->value('name'));
+    }
+
     // ---------------------------------------------------------------
     // length in characters
     // ---------------------------------------------------------------

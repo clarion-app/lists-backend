@@ -6,9 +6,11 @@ use ClarionApp\ListsBackend\Models\Item;
 use ClarionApp\ListsBackend\Models\ItemList;
 
 /**
- * Single-item changes. Each one runs under the list lock and writes exactly
- * one item row through the model (so the change is published), never the
- * list row and never another item.
+ * Single-item changes. Each one runs under the list lock and writes through
+ * the model (so the change is published), never the list row: an add, a
+ * rename or a removal writes exactly one item row; a move writes the moved
+ * item, and only when no room is left between its new neighbours also the
+ * few nearby items a re-spacing re-places (ItemOrder::respace).
  */
 final class ItemChanges
 {

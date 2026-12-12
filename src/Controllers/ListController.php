@@ -171,7 +171,7 @@ class ListController extends Controller
         }
 
         try {
-            $item = $this->items->add((string) $list_id, $request->input('name'));
+            $item = $this->items->add((string) $list_id, $request->post('name'));
         } catch (ListNotFound) {
             return ListResponses::listNotFound();
         }
@@ -200,7 +200,7 @@ class ListController extends Controller
         }
 
         try {
-            $item = $this->items->rename((string) $list_id, (string) $item_id, $request->input('name'));
+            $item = $this->items->rename((string) $list_id, (string) $item_id, $request->post('name'));
         } catch (ListNotFound) {
             return ListResponses::listNotFound();
         } catch (ItemNotFound) {
@@ -281,7 +281,7 @@ class ListController extends Controller
     /**
      * The refusal of a single-item body, or null when it carries an
      * acceptable item name: first a JSON body that is not a JSON object, then
-     * the name itself.
+     * the name itself, read from the body only.
      */
     private function refuseInvalidName(Request $request): ?JsonResponse
     {
@@ -289,7 +289,8 @@ class ListController extends Controller
             return ListResponses::invalid(['body' => [self::BODY_NOT_AN_OBJECT]]);
         }
 
-        $validator = Validator::make($request->all(), ['name' => [PlainName::forItem()]]);
+        // Only the body is read: a name in the query string is not a name.
+        $validator = Validator::make($request->post(), ['name' => [PlainName::forItem()]]);
         if ($validator->fails()) {
             return ListResponses::invalid($validator->errors()->toArray());
         }
