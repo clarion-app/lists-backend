@@ -6,5 +6,7 @@ use ClarionApp\ListsBackend\Controllers\ListController;
 Route::group(['middleware'=>['auth:api'], 'prefix'=>$this->routePrefix], function () {
     Route::resource('lists', ListController::class);
     Route::post('lists/{id}/clone', [ListController::class, 'clone']);
+    Route::post('lists/{list_id}/items', [ListController::class, 'storeItem'])->name('lists.items.store');
+    Route::patch('lists/{list_id}/items/{item_id}', [ListController::class, 'updateItem'])->name('lists.items.update');
     Route::delete('lists/{list_id}/items/{item_id}', [ListController::class, 'destroyItem']);
 });
