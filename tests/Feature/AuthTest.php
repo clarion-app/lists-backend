@@ -34,6 +34,7 @@ class AuthTest extends TestCase
         'POST lists/{list_id}/items',
         'PATCH lists/{list_id}/items/{item_id}',
         'DELETE lists/{list_id}/items/{item_id}',
+        'POST lists/{list_id}/items/{item_id}/move',
     ];
 
     private function prefix(): string

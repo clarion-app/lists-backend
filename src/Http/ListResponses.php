@@ -16,6 +16,8 @@ final class ListResponses
 {
     public const NO_LIST = 'No list with this id.';
     public const NO_ITEM = 'No item with this id in this list.';
+    public const NO_NEIGHBOUR = 'The item to move next to is not in this list.';
+    public const NO_PLACE = 'Say where the item goes: "to" with "first" or "last", or "before" or "after" with the id of another item of this list.';
 
     /** One list with its live items in order. */
     public static function list(ItemList $list, int $status = 200): JsonResponse
@@ -70,6 +72,17 @@ final class ListResponses
     public static function itemNotFound(): JsonResponse
     {
         return response()->json(['message' => self::NO_ITEM], 404);
+    }
+
+    public static function neighbourNotFound(): JsonResponse
+    {
+        return response()->json(['message' => self::NO_NEIGHBOUR], 404);
+    }
+
+    /** A move whose body does not name exactly one place in a valid form. */
+    public static function invalidPlace(): JsonResponse
+    {
+        return self::invalid(['place' => [self::NO_PLACE]]);
     }
 
     /** @param iterable<Item> $items */

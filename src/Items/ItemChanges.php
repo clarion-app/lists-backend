@@ -61,6 +61,59 @@ final class ItemChanges
     }
 
     /**
+     * Move one live item of the list to the place named, relative to the
+     * items as they are saved when the move runs. Normally only the moved
+     * item's position is written; when no room is left between its new
+     * neighbours, a few nearby items are re-placed too (ItemOrder::respace).
+     * A move that would leave the order as it is writes nothing.
+     *
+     * @throws ListNotFound
+     * @throws ItemNotFound
+     * @throws NeighbourNotFound
+     */
+    public function move(string $listId, string $itemId, MovePlace $place): void
+    {
+        $this->lock->write($listId, function (ItemList $list) use ($itemId, $place) {
+            // Read only once the lock is held, so the place is decided from
+            // the items as saved by any change that ran before this one.
+            $items = ItemOrder::sort($this->liveItems($list));
+
+            $ids = array_map(fn (Item $item) => (string) $item->getKey(), $items);
+            $byId = array_combine($ids, $items);
+
+            $moved = $byId[$itemId] ?? null;
+            if ($moved === null) {
+                throw new ItemNotFound();
+            }
+            $neighbourId = $place->neighbourId();
+            if ($neighbourId !== null && ! isset($byId[$neighbourId])) {
+                throw new NeighbourNotFound();
+            }
+            if ($neighbourId === $itemId) {
+                return;
+            }
+
+            $at = array_search($itemId, $ids, true);
+            $others = array_values(array_filter($items, fn (Item $item) => (string) $item->getKey() !== $itemId));
+            if ($others === []) {
+                return;
+            }
+
+            $k = $place->indexAmong(array_map(fn (Item $item) => (string) $item->getKey(), $others));
+            if ($k === $at) {
+                // Same neighbours as now: the order would not change.
+                return;
+            }
+
+            foreach (ItemOrder::placeFor($others, $k, $moved, ItemOrder::nowMicros()) as $id => $position) {
+                $item = $byId[$id];
+                $item->position = $position;
+                $this->writer->save($item);
+            }
+        });
+    }
+
+    /**
      * Remove one live item of the list (a soft delete through the model).
      *
      * @throws ListNotFound

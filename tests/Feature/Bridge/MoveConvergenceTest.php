@@ -89,6 +89,23 @@ class MoveConvergenceTest extends TestCase
         return fn () => $this->nodes->onNode($node, fn () => $this->patchJson($this->api("/lists/{$this->listId}/items/{$this->ids[$name]}"), ['name' => $newName])->assertOk());
     }
 
+    /**
+     * A move of $name through the route on $node; its own answer must show
+     * the item at the place asked for ($expected, original names in order).
+     */
+    private function move(string $node, string $name, array $place, array $expected): callable
+    {
+        return fn () => $this->nodes->onNode($node, function () use ($node, $name, $place, $expected) {
+            $response = $this->postJson($this->api("/lists/{$this->listId}/items/{$this->ids[$name]}/move"), $place);
+            $response->assertStatus(200);
+            $this->assertSame(
+                array_map(fn (string $n) => $this->ids[$n], $expected),
+                array_column($response->json('items'), 'id'),
+                "the move of {$name} on node {$node} answers the list in its new order"
+            );
+        });
+    }
+
     /** @return array{id: list<string>, name: list<string>} what GET lists/{id} shows on $node */
     private function shownOn(string $node): array
     {
@@ -222,5 +239,61 @@ class MoveConvergenceTest extends TestCase
 
         $this->assertBothShow(['Milk', 'Bread', 'Eggs', 'Butter'], ['Eggs' => 'Brown eggs'], 'rename, then re-placing save');
         $this->assertLiveOnBoth('Eggs', 'rename, then re-placing save');
+    }
+
+    // ---------------------------------------------------------------
+    // a move of Eggs, a removal of Eggs
+    // ---------------------------------------------------------------
+
+    #[Test]
+    public function a_move_then_a_removal_leaves_the_item_removed_on_both_nodes(): void
+    {
+        $this->apart(
+            $this->move('a', 'Eggs', ['to' => 'first'], ['Eggs', 'Milk', 'Bread', 'Butter']),
+            $this->remove('b', 'Eggs'),
+        );
+
+        $this->assertBothShow(['Milk', 'Bread', 'Butter'], [], 'move, then removal');
+        $this->assertRemovedOnBoth('Eggs', 'move, then removal');
+    }
+
+    #[Test]
+    public function a_removal_then_a_move_leaves_the_item_removed_on_both_nodes(): void
+    {
+        $this->apart(
+            $this->remove('b', 'Eggs'),
+            $this->move('a', 'Eggs', ['to' => 'first'], ['Eggs', 'Milk', 'Bread', 'Butter']),
+        );
+
+        $this->assertBothShow(['Milk', 'Bread', 'Butter'], [], 'removal, then move');
+        $this->assertRemovedOnBoth('Eggs', 'removal, then move: a move never brings an item back');
+    }
+
+    // ---------------------------------------------------------------
+    // a move of Eggs, a rename of Eggs
+    // ---------------------------------------------------------------
+
+    #[Test]
+    public function a_move_then_a_rename_keeps_both_on_both_nodes(): void
+    {
+        $this->apart(
+            $this->move('a', 'Eggs', ['to' => 'first'], ['Eggs', 'Milk', 'Bread', 'Butter']),
+            $this->rename('b', 'Eggs', 'Brown eggs'),
+        );
+
+        $this->assertBothShow(['Eggs', 'Milk', 'Bread', 'Butter'], ['Eggs' => 'Brown eggs'], 'move, then rename');
+        $this->assertLiveOnBoth('Eggs', 'move, then rename');
+    }
+
+    #[Test]
+    public function a_rename_then_a_move_keeps_both_on_both_nodes(): void
+    {
+        $this->apart(
+            $this->rename('b', 'Eggs', 'Brown eggs'),
+            $this->move('a', 'Eggs', ['to' => 'first'], ['Eggs', 'Milk', 'Bread', 'Butter']),
+        );
+
+        $this->assertBothShow(['Eggs', 'Milk', 'Bread', 'Butter'], ['Eggs' => 'Brown eggs'], 'rename, then move');
+        $this->assertLiveOnBoth('Eggs', 'rename, then move');
     }
 }

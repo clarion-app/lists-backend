@@ -14,6 +14,8 @@ use ClarionApp\ListsBackend\Items\ItemNotFound;
 use ClarionApp\ListsBackend\Items\ItemOrder;
 use ClarionApp\ListsBackend\Items\ListCopier;
 use ClarionApp\ListsBackend\Items\ListNotFound;
+use ClarionApp\ListsBackend\Items\MovePlace;
+use ClarionApp\ListsBackend\Items\NeighbourNotFound;
 use ClarionApp\ListsBackend\Items\WholeListSave;
 use ClarionApp\ListsBackend\Models\ItemList;
 use ClarionApp\ListsBackend\Models\Item;
@@ -225,6 +227,54 @@ class ListController extends Controller
         }
 
         return response()->json(null, 204);
+    }
+
+    /**
+     * Move one item to another place in a list.
+     *
+     * Puts a single item first or last, or immediately before or after another item of the same list. Send exactly one of: "to" with "first" or "last"; "before" with the id of another item; "after" with the id of another item. Only that item's place changes; every other item keeps its name and order. Answers with the list's items in their new order.
+     *
+     * @urlParam list_id required The ID of the list.
+     * @urlParam item_id required The ID of the item.
+     * @response ItemList
+     */
+    public function moveItem(Request $request, $list_id, $item_id)
+    {
+        $list = ItemList::query()->whereKey($list_id)->first();
+        if ($list === null) {
+            return ListResponses::listNotFound();
+        }
+        if (! self::bodyIsAJsonObject($request)) {
+            return ListResponses::invalid(['body' => [self::BODY_NOT_AN_OBJECT]]);
+        }
+
+        // The shapes of the three fields, written here so the generated
+        // description declares them. Their own messages are never returned:
+        // any failure is the one place refusal.
+        $shape = Validator::make($request->all(), [
+            /** Put the item first or last in the list. Send only this field, or only "before", or only "after". */
+            'to'     => ['sometimes', 'string', 'in:first,last'],
+            /** The id of another item of this list; the item goes immediately before it. */
+            'before' => ['sometimes', 'string'],
+            /** The id of another item of this list; the item goes immediately after it. */
+            'after'  => ['sometimes', 'string'],
+        ]);
+        $place = MovePlace::fromInput($request->all());
+        if ($shape->fails() || $place === null) {
+            return ListResponses::invalidPlace();
+        }
+
+        try {
+            $this->items->move((string) $list_id, (string) $item_id, $place);
+        } catch (ListNotFound) {
+            return ListResponses::listNotFound();
+        } catch (ItemNotFound) {
+            return ListResponses::itemNotFound();
+        } catch (NeighbourNotFound) {
+            return ListResponses::neighbourNotFound();
+        }
+
+        return ListResponses::list($list);
     }
 
     /**

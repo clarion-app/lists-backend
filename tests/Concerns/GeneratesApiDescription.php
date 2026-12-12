@@ -6,6 +6,8 @@ use ClarionApp\Backend\ApiManager;
 use ClarionApp\Backend\ClarionPackageServiceProvider;
 use ClarionApp\Backend\Services\DocumentationService;
 use ClarionApp\ListsBackend\ListsBackendServiceProvider;
+use Dedoc\Scramble\Infer\Reflector\ClassReflector;
+use Dedoc\Scramble\Infer\Reflector\MethodReflector;
 use Dedoc\Scramble\ScrambleServiceProvider;
 use ReflectionClass;
 
@@ -17,8 +19,10 @@ use ReflectionClass;
  *
  * Every application build first empties the process-wide statics the backend
  * keeps (ApiManager's description cache and the package registries of
- * ClarionPackageServiceProvider), so nothing leaks in from another test
- * class. That is process hygiene; no production behaviour is replaced.
+ * ClarionPackageServiceProvider) and Scramble's reflector caches (a method
+ * body parsed for an earlier test's description is not read again for its
+ * validation rules' doc comments), so nothing leaks in from another test.
+ * That is process hygiene; no production behaviour is replaced.
  *
  * Use it from a class extending Tests\TestCase.
  */
@@ -44,6 +48,8 @@ trait GeneratesApiDescription
             [ClarionPackageServiceProvider::class, 'packageOperations', []],
             [ClarionPackageServiceProvider::class, 'packageDescriptions', []],
             [ClarionPackageServiceProvider::class, 'customPrompts', []],
+            [ClassReflector::class, 'cache', []],
+            [MethodReflector::class, 'cache', []],
         ];
 
         foreach ($targets as [$class, $property, $empty]) {
