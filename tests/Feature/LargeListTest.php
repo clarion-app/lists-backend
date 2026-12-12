@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\RecordingMultiChain;
 use Tests\TestCase;
@@ -129,5 +130,109 @@ class LargeListTest extends TestCase
         $this->assertSame([], $this->chain->published, 'identical repeat: nothing published');
         $this->assertSame($before, $this->snapshot(), 'identical repeat: every row unchanged, updated_at included');
         $this->assertSame($expectedIds, array_column($repeat->json('items'), 'id'));
+    }
+
+    // ---------------------------------------------------------------
+    // one move in a 500-item list
+    // ---------------------------------------------------------------
+
+    /** @return array{0: string, 1: list<string>} a list of $size items made in one request: its id and the item ids in order */
+    private function makeList(int $size, string $name): array
+    {
+        $items = [];
+        for ($i = 1; $i <= $size; $i++) {
+            $items[] = ['name' => sprintf('Item %03d', $i)];
+        }
+        $created = $this->postJson($this->api('/lists'), ['name' => $name, 'items' => $items]);
+        $created->assertStatus(201);
+        $ids = array_column($created->json('items'), 'id');
+        $this->assertCount($size, $ids);
+
+        return [(string) $created->json('id'), $ids];
+    }
+
+    /** Every item row, all columns, by id. */
+    private function itemRows(): array
+    {
+        $rows = [];
+        foreach (DB::table(self::ITEMS)->orderBy('id')->get() as $row) {
+            $rows[$row->id] = (array) $row;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Move $order[$from] so that it lands at index $to, with the body the
+     * place calls for, and check its whole effect. Returns the new order and
+     * the number of queries the request ran.
+     *
+     * @param list<string> $order the list's ids in order now
+     * @return array{0: list<string>, 1: int}
+     */
+    private function moveAndCheck(string $listId, array $order, int $from, string $where, string $context): array
+    {
+        $itemId = $order[$from];
+        $others = array_values(array_diff($order, [$itemId]));
+        $last = count($others);
+
+        [$body, $at] = match ($where) {
+            'first'  => [['to' => 'first'], 0],
+            'last'   => [['to' => 'last'], $last],
+            'middle' => [['after' => $others[intdiv($last, 2) - 1]], intdiv($last, 2)],
+        };
+        $expected = $others;
+        array_splice($expected, $at, 0, [$itemId]);
+
+        Carbon::setTestNow(Carbon::now()->addSeconds(2));
+        $before = $this->itemRows();
+        $this->chain->reset();
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $response = $this->postJson($this->api("/lists/{$listId}/items/{$itemId}/move"), $body);
+
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $response->assertStatus(200);
+        $this->assertSame($expected, array_column($response->json('items'), 'id'), "{$context}: the answer is the list in its new order");
+
+        $after = $this->itemRows();
+        $changed = array_keys(array_filter($after, fn (array $row, string $id) => $row !== ($before[$id] ?? null), ARRAY_FILTER_USE_BOTH));
+        $this->assertSame([$itemId], $changed, "{$context}: exactly the moved item's row changed");
+        $this->assertSame(array_keys($before), array_keys($after), "{$context}: no row added or lost");
+
+        $this->assertCount(1, $this->chain->published, "{$context}: exactly one payload");
+        $keys = array_keys($this->chain->published[0]['entry']['tableData']);
+        sort($keys);
+        $this->assertSame(['id', 'position', 'updated_at'], $keys, "{$context}: the payload carries exactly id, position, updated_at");
+        $this->assertSame($itemId, $this->chain->published[0]['entry']['tableData']['id'], "{$context}: the payload is the moved item's");
+
+        return [$expected, count($queries)];
+    }
+
+    public static function moves(): array
+    {
+        return [
+            'the last item to first'   => ['last', 'first'],
+            'the first item to last'   => ['first', 'last'],
+            'the first item to middle' => ['first', 'middle'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('moves')]
+    public function a_move_in_a_500_item_list_writes_one_row_with_as_many_queries_as_in_a_3_item_list(string $which, string $where): void
+    {
+        [$smallId, $small] = $this->makeList(3, 'Small');
+        [$bigId, $big] = $this->makeList(self::SIZE, 'Big');
+
+        $from = fn (array $order) => $which === 'last' ? count($order) - 1 : 0;
+
+        [, $smallQueries] = $this->moveAndCheck($smallId, $small, $from($small), $where, "3 items, {$which} to {$where}");
+        [, $bigQueries] = $this->moveAndCheck($bigId, $big, $from($big), $where, "500 items, {$which} to {$where}");
+
+        $this->assertSame($smallQueries, $bigQueries, 'the move runs as many queries in a 500-item list as in a 3-item list');
     }
 }

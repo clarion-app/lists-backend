@@ -152,4 +152,155 @@ class OverlapTest extends TestCase
         $this->assertNotSame($eggs, $shown[1]['id'], 'Eggs is a new item, not the removed one brought back');
         $this->assertSame($removedRow, (array) DB::table(self::ITEMS)->where('id', $eggs)->first(), 'the removed item stays as it was');
     }
+
+    // ---------------------------------------------------------------
+    // a move and another change, one after the other
+    // ---------------------------------------------------------------
+
+    /** Move $itemId with $body a second on; it must answer 200 with $expected (ids in order), as a following GET does. */
+    private function move(string $listId, string $itemId, array $body, array $expected, string $context): void
+    {
+        Carbon::setTestNow(Carbon::now()->addSeconds(1));
+        $response = $this->postJson($this->api("/lists/{$listId}/items/{$itemId}/move"), $body);
+        $response->assertStatus(200);
+        $this->assertSame($expected, array_column($response->json('items'), 'id'), "{$context}: the move's answer");
+        $this->assertSame($expected, array_column($this->shown($listId), 'id'), "{$context}: GET after the move");
+    }
+
+    /** A whole-list save sending every item of $order (ids) with its name. */
+    private function saveWhole(string $listId, array $order, array $names): void
+    {
+        Carbon::setTestNow(Carbon::now()->addSeconds(1));
+        $this->putJson($this->api("/lists/{$listId}"), ['items' => array_map(
+            fn (string $id) => ['id' => $id, 'name' => $names[$id]],
+            $order
+        )])->assertStatus(200);
+    }
+
+    private function snapshot(): array
+    {
+        return [
+            'lists' => DB::table('clarion_app_lists_item_lists')->orderBy('id')->get()->map(fn ($r) => (array) $r)->all(),
+            'items' => DB::table(self::ITEMS)->orderBy('id')->get()->map(fn ($r) => (array) $r)->all(),
+        ];
+    }
+
+    #[Test]
+    public function a_move_then_a_whole_list_save_leaves_the_saves_sequence(): void
+    {
+        [$listId, [$milk, $eggs, $bread, $butter]] = $this->makeList(['Milk', 'Eggs', 'Bread', 'Butter']);
+        $names = [$milk => 'Milk', $eggs => 'Eggs', $bread => 'Bread', $butter => 'Butter'];
+
+        $this->move($listId, $butter, ['to' => 'first'], [$butter, $milk, $eggs, $bread], 'Butter to first');
+
+        // The save was written before the move was seen: the original order.
+        $this->saveWhole($listId, [$milk, $eggs, $bread, $butter], $names);
+
+        $this->assertSame([$milk, $eggs, $bread, $butter], array_column($this->shown($listId), 'id'), 'the save\'s sequence wins');
+    }
+
+    #[Test]
+    public function a_whole_list_save_then_a_move_moves_within_the_saved_order(): void
+    {
+        [$listId, [$milk, $eggs, $bread, $butter]] = $this->makeList(['Milk', 'Eggs', 'Bread', 'Butter']);
+        $names = [$milk => 'Milk', $eggs => 'Eggs', $bread => 'Bread', $butter => 'Butter'];
+
+        $this->move($listId, $butter, ['after' => $milk], [$milk, $butter, $eggs, $bread], 'Butter after Milk');
+        $this->saveWhole($listId, [$bread, $eggs, $milk, $butter], $names);
+
+        // Placed against the saved order, not the one before the save.
+        $this->move($listId, $milk, ['before' => $eggs], [$bread, $milk, $eggs, $butter], 'Milk before Eggs after the save');
+        $this->move($listId, $butter, ['after' => $bread], [$bread, $butter, $milk, $eggs], 'Butter after Bread after the save');
+    }
+
+    #[Test]
+    public function a_move_then_a_removal_of_the_moved_item_removes_it_and_keeps_the_others_order(): void
+    {
+        [$listId, [$milk, $eggs, $bread, $butter]] = $this->makeList(['Milk', 'Eggs', 'Bread', 'Butter']);
+
+        $this->move($listId, $eggs, ['to' => 'last'], [$milk, $bread, $butter, $eggs], 'Eggs to last');
+        $this->move($listId, $milk, ['after' => $bread], [$bread, $milk, $butter, $eggs], 'Milk after Bread');
+
+        Carbon::setTestNow(Carbon::now()->addSeconds(1));
+        $this->deleteJson($this->api("/lists/{$listId}/items/{$milk}"))->assertStatus(204);
+
+        $this->assertSame([$bread, $butter, $eggs], array_column($this->shown($listId), 'id'), 'the moved item is gone, the others in their order');
+        $this->assertNotNull(DB::table(self::ITEMS)->where('id', $milk)->value('deleted_at'), 'the moved item is removed');
+    }
+
+    #[Test]
+    public function a_removal_then_a_move_of_the_removed_item_answers_the_item_404_and_writes_nothing(): void
+    {
+        $chain = $this->enableRecordingBridge();
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+        $this->deleteJson($this->api("/lists/{$listId}/items/{$eggs}"))->assertStatus(204);
+
+        foreach ([['to' => 'first'], ['to' => 'last'], ['after' => $bread], ['before' => $milk]] as $body) {
+            $context = 'move of the removed item '.json_encode($body);
+            Carbon::setTestNow(Carbon::now()->addSeconds(1));
+            $before = $this->snapshot();
+            $chain->reset();
+
+            $response = $this->postJson($this->api("/lists/{$listId}/items/{$eggs}/move"), $body);
+
+            $response->assertStatus(404);
+            $this->assertSame(['message' => 'No item with this id in this list.'], $response->json(), "{$context}: the item refusal");
+            $this->assertSame($before, $this->snapshot(), "{$context}: every row unchanged");
+            $this->assertSame([], $chain->published, "{$context}: nothing published");
+        }
+
+        $this->assertSame([$milk, $bread], array_column($this->shown($listId), 'id'));
+    }
+
+    #[Test]
+    public function a_removal_of_the_neighbour_then_a_move_naming_it_answers_the_neighbour_404_and_writes_nothing(): void
+    {
+        $chain = $this->enableRecordingBridge();
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+        $this->deleteJson($this->api("/lists/{$listId}/items/{$eggs}"))->assertStatus(204);
+
+        foreach ([['after' => $eggs], ['before' => $eggs]] as $body) {
+            $context = 'a move next to the removed item '.json_encode($body);
+            Carbon::setTestNow(Carbon::now()->addSeconds(1));
+            $before = $this->snapshot();
+            $chain->reset();
+
+            $response = $this->postJson($this->api("/lists/{$listId}/items/{$bread}/move"), $body);
+
+            $response->assertStatus(404);
+            $this->assertSame(['message' => 'The item to move next to is not in this list.'], $response->json(), "{$context}: the neighbour refusal");
+            $this->assertSame($before, $this->snapshot(), "{$context}: every row unchanged");
+            $this->assertSame([], $chain->published, "{$context}: nothing published");
+        }
+
+        $this->assertSame([$milk, $bread], array_column($this->shown($listId), 'id'));
+    }
+
+    #[Test]
+    public function a_move_to_last_then_an_add_puts_the_added_item_after_it(): void
+    {
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+
+        // The clock reads earlier than the items' places (a clock set back).
+        Carbon::setTestNow(Carbon::parse('2026-12-12 09:00:00.000000', 'UTC'));
+        $response = $this->postJson($this->api("/lists/{$listId}/items/{$milk}/move"), ['to' => 'last']);
+        $response->assertStatus(200);
+        $this->assertSame([$eggs, $bread, $milk], array_column($response->json('items'), 'id'), 'Milk to last');
+
+        // At the same instant, an add.
+        $jam = $this->add($listId, 'Jam');
+
+        $this->assertSame([$eggs, $bread, $milk, $jam], array_column($this->shown($listId), 'id'), 'the add goes after the moved item');
+    }
+
+    #[Test]
+    public function a_second_move_is_placed_against_the_first_moves_saved_result(): void
+    {
+        [$listId, [$milk, $eggs, $bread, $butter]] = $this->makeList(['Milk', 'Eggs', 'Bread', 'Butter']);
+
+        $this->move($listId, $butter, ['to' => 'first'], [$butter, $milk, $eggs, $bread], 'Butter to first');
+        // Named relative to where the first move put Butter.
+        $this->move($listId, $bread, ['after' => $butter], [$butter, $bread, $milk, $eggs], 'Bread after Butter');
+        $this->move($listId, $milk, ['before' => $butter], [$milk, $butter, $bread, $eggs], 'Milk before Butter');
+    }
 }
