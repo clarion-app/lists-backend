@@ -276,14 +276,7 @@ class ListController extends Controller
 
         $itemsShapeRefused = false;
         if ($request->exists('items')) {
-            $items = $request->input('items');
-            $itemsShapeRefused = ! is_array($items) || ! array_is_list($items);
-            foreach ($itemsShapeRefused ? [] : $items as $entry) {
-                if (! is_array($entry)) {
-                    $itemsShapeRefused = true;
-                    break;
-                }
-            }
+            $itemsShapeRefused = ! self::itemsAreAListOfEntries($request);
             if (! $itemsShapeRefused) {
                 $rules['items.*.name'] = [PlainName::forItem()];
             }
@@ -299,6 +292,45 @@ class ListController extends Controller
         }
 
         return $errors === [] ? null : ListResponses::invalid($errors);
+    }
+
+    /**
+     * Whether `items` is a list of entries: an array whose every element is
+     * a map of fields. A JSON body is judged from its text, because once
+     * decoded into PHP arrays `{}` and `[]` look alike: `items` sent as a
+     * JSON object (which would otherwise read as an empty list and empty the
+     * list) and an entry sent as a JSON array are refused. An entry `[]`
+     * counts as an empty map, as PHP clients send it.
+     */
+    private static function itemsAreAListOfEntries(Request $request): bool
+    {
+        if ($request->isJson()) {
+            $body = json_decode((string) $request->getContent(), false);
+            if ($body instanceof \stdClass && property_exists($body, 'items')) {
+                if (! is_array($body->items)) {
+                    return false;
+                }
+                foreach ($body->items as $entry) {
+                    if (! ($entry instanceof \stdClass) && $entry !== []) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
+        $items = $request->input('items');
+        if (! is_array($items) || ! array_is_list($items)) {
+            return false;
+        }
+        foreach ($items as $entry) {
+            if (! is_array($entry) || ($entry !== [] && array_is_list($entry))) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

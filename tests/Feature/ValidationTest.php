@@ -357,6 +357,55 @@ class ValidationTest extends TestCase
         }
     }
 
+    /**
+     * `items` sent as a JSON object, and an entry sent as a JSON array, are
+     * not "a list of entries, each with a name". They are sent as raw JSON
+     * text, because a PHP array cannot tell `{}` from `[]` once decoded; an
+     * `{"items": {}}` read as an empty list would empty the list.
+     */
+    #[DataProvider('listRoutes')]
+    #[Test]
+    public function items_sent_as_a_json_object_or_an_entry_sent_as_a_json_array_are_refused(string $route): void
+    {
+        $before = $this->snapshot();
+        $cases = [
+            'items an empty object'        => '{"name":"Groceries","items":{}}',
+            'items an object of entries'   => '{"name":"Groceries","items":{"0":{"name":"Milk"}}}',
+            'an entry that is an array'    => '{"name":"Groceries","items":[{"name":"Milk"},["Eggs"]]}',
+            'an entry that is a name list' => '{"name":"Groceries","items":[["name","Eggs"]]}',
+        ];
+
+        foreach ($cases as $case => $content) {
+            $this->assertRefused($this->sendListRaw($route, $content), 'items', self::ITEMS_SHAPE, $before, "{$route}, {$case}");
+        }
+    }
+
+    #[DataProvider('listRoutes')]
+    #[Test]
+    public function a_form_encoded_entry_that_is_a_list_of_values_is_refused(string $route): void
+    {
+        $before = $this->snapshot();
+
+        $response = $this->sendListForm($route, ['name' => 'Groceries', 'items' => [['Eggs']]]);
+
+        $this->assertRefused($response, 'items', self::ITEMS_SHAPE, $before, "{$route}, form entry items[0][0]");
+    }
+
+    #[DataProvider('listRoutes')]
+    #[Test]
+    public function an_empty_items_array_and_an_entry_sent_as_an_empty_array_keep_their_meaning(string $route): void
+    {
+        // `[]` is what a PHP client sends for an empty map, so an entry `[]`
+        // is an entry with no name (refused on its name), and `items: []` is
+        // still an empty list.
+        $before = $this->snapshot();
+        $this->assertRefused($this->sendListRaw($route, '{"name":"Groceries","items":[[]]}'), 'items.0.name', self::NEEDS_A_NAME, $before, "{$route}, entry []");
+
+        $response = $this->sendListRaw($route, '{"name":"Groceries","items":[]}');
+        $response->assertStatus($route === 'create' ? 201 : 200);
+        $this->assertSame([], $response->json('items'), "{$route}, items []: no items");
+    }
+
     #[Test]
     public function one_item_identified_twice_is_refused_as_a_whole(): void
     {
