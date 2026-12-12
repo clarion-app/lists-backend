@@ -44,6 +44,8 @@ class PayloadTest extends TestCase
     private const NAME_AND_POSITION = ['id', 'item_list_id', 'name', 'position', 'created_at', 'updated_at', 'deleted_at'];
     /** What a change of place alone publishes. */
     private const POSITION_ONLY = ['id', 'position', 'updated_at'];
+    /** What a check or an uncheck publishes. */
+    private const DONE_ONLY = ['id', 'done_at', 'updated_at'];
 
     private RecordingMultiChain $chain;
     private string $listId;
@@ -421,6 +423,88 @@ class PayloadTest extends TestCase
         $onA = (array) DB::connection(TwoNodes::A)->table(self::ITEMS)->where('id', $ids['Eggs'])->first();
         $this->assertSame('Duck eggs', $onB['name'], 'the peer keeps its own name');
         $this->assertSame((int) $onA['position'], (int) $onB['position'], 'the new place applied on the peer');
+        $this->assertNull($onB['deleted_at']);
+    }
+
+    #[Test]
+    public function a_check_and_an_uncheck_each_publish_exactly_id_done_at_and_updated_at(): void
+    {
+        $response = $this->postJson($this->api("/lists/{$this->listId}/items/{$this->ids['Eggs']}/check"));
+        $response->assertOk();
+
+        $data = $this->assertOneItemPayload(self::DONE_ONLY, 'check');
+        $this->assertExactKeys(self::DONE_ONLY, $data, 'check');
+        $this->assertSame($this->ids['Eggs'], $data['id'], 'check: the checked item\'s row');
+        $this->assertSame('2026-12-12 10:00:05', $data['done_at'], 'check: the raw stored literal');
+        $this->assertSame(
+            DB::table(self::ITEMS)->where('id', $this->ids['Eggs'])->value('updated_at'),
+            $data['updated_at'],
+            'check: the stored updated_at'
+        );
+
+        Carbon::setTestNow(Carbon::now()->addSeconds(5));
+        $this->chain->reset();
+        $this->postJson($this->api("/lists/{$this->listId}/items/{$this->ids['Eggs']}/uncheck"))->assertOk();
+
+        $data = $this->assertOneItemPayload(self::DONE_ONLY, 'uncheck');
+        $this->assertExactKeys(self::DONE_ONLY, $data, 'uncheck');
+        $this->assertSame($this->ids['Eggs'], $data['id'], 'uncheck: the unchecked item\'s row');
+        $this->assertArrayHasKey('done_at', $data);
+        $this->assertNull($data['done_at'], 'uncheck: done_at cleared');
+    }
+
+    /**
+     * A done-only payload, applied on a peer through the real
+     * datastream:new-block, leaves the peer's name, position and removal
+     * state as the peer holds them.
+     */
+    #[Test]
+    public function a_done_only_payload_leaves_a_peer_rows_name_position_and_removal_untouched(): void
+    {
+        $this->chain->reset();
+        $nodes = new TwoNodes($this->chain);
+
+        [$listId, $ids] = $nodes->onNode('a', function () {
+            $response = $this->postJson($this->api('/lists'), ['name' => 'Shared', 'items' => [
+                ['name' => 'Milk'], ['name' => 'Eggs'], ['name' => 'Bread'],
+            ]]);
+            $response->assertStatus(201);
+
+            return [(string) $response->json('id'), array_column($response->json('items'), 'id', 'name')];
+        });
+        $nodes->replayOnBoth();
+
+        $peerPosition = (int) DB::connection(TwoNodes::B)->table(self::ITEMS)->where('id', $ids['Eggs'])->value('position') + 7;
+        DB::connection(TwoNodes::B)->table(self::ITEMS)->where('id', $ids['Eggs'])
+            ->update(['name' => 'Duck eggs', 'position' => $peerPosition]);
+
+        Carbon::setTestNow(Carbon::now()->addSeconds(5));
+        $this->chain->reset();
+        $nodes->onNode('a', fn () => $this->postJson($this->api("/lists/{$listId}/items/{$ids['Eggs']}/check"))->assertOk());
+        $this->assertCount(1, $this->chain->published, 'premise: one payload');
+
+        ReplicatesRows::replay($this->chain->published, TwoNodes::B);
+
+        $onA = (array) DB::connection(TwoNodes::A)->table(self::ITEMS)->where('id', $ids['Eggs'])->first();
+        $onB = (array) DB::connection(TwoNodes::B)->table(self::ITEMS)->where('id', $ids['Eggs'])->first();
+        $this->assertSame('2026-12-12 10:00:10', $onB['done_at'], 'the check applied on the peer');
+        $this->assertSame($onA['updated_at'], $onB['updated_at'], 'the check\'s updated_at applied on the peer');
+        $this->assertSame('Duck eggs', $onB['name'], 'the peer keeps its own name');
+        $this->assertSame($peerPosition, (int) $onB['position'], 'the peer keeps its own position');
+        $this->assertNull($onB['deleted_at'], 'the peer\'s item stays live');
+
+        // An uncheck's payload likewise touches only the done state.
+        Carbon::setTestNow(Carbon::now()->addSeconds(5));
+        $this->chain->reset();
+        $nodes->onNode('a', fn () => $this->postJson($this->api("/lists/{$listId}/items/{$ids['Eggs']}/uncheck"))->assertOk());
+        $this->assertCount(1, $this->chain->published, 'premise: one payload for the uncheck');
+
+        ReplicatesRows::replay($this->chain->published, TwoNodes::B);
+
+        $onB = (array) DB::connection(TwoNodes::B)->table(self::ITEMS)->where('id', $ids['Eggs'])->first();
+        $this->assertNull($onB['done_at'], 'the uncheck applied on the peer');
+        $this->assertSame('Duck eggs', $onB['name'], 'the peer still keeps its own name');
+        $this->assertSame($peerPosition, (int) $onB['position'], 'the peer still keeps its own position');
         $this->assertNull($onB['deleted_at']);
     }
 

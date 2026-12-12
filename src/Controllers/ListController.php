@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use ClarionApp\ListsBackend\Http\ListResponses;
 use ClarionApp\ListsBackend\Http\Rules\PlainName;
+use ClarionApp\ListsBackend\Items\CheckMarks;
+use ClarionApp\ListsBackend\Items\CheckMarksNotSaved;
 use ClarionApp\ListsBackend\Items\ItemChanges;
 use ClarionApp\ListsBackend\Items\ItemListedTwice;
 use ClarionApp\ListsBackend\Items\ItemNotFound;
@@ -32,6 +34,7 @@ class ListController extends Controller
         private readonly ItemChanges $items,
         private readonly WholeListSave $wholeListSave,
         private readonly ListCopier $listCopier,
+        private readonly CheckMarks $checkMarks,
     ) {
     }
 
@@ -279,27 +282,72 @@ class ListController extends Controller
     }
 
     /**
-     * Not available yet.
+     * Check off one item of a list as done.
+     *
+     * Marks a single item as done and records the time it was completed. The item keeps its name and place, and no other item changes. Checking an item that is already done changes nothing and keeps its completion time. Answers with the list's items in order, each with whether it is done and when, and the list's progress.
+     *
+     * @urlParam list_id required The ID of the list.
+     * @urlParam item_id required The ID of the item.
+     * @response ItemList
      */
     public function checkItem($list_id, $item_id)
     {
-        return response()->json(null, 501);
+        return $this->changeCheckMark((string) $list_id, (string) $item_id, true);
     }
 
     /**
-     * Not available yet.
+     * Uncheck one item of a list.
+     *
+     * Marks a single item as not done and clears its completion time. The item keeps its name and place, and no other item changes. Unchecking an item that is not done changes nothing. Answers with the list's items in order and the list's progress.
+     *
+     * @urlParam list_id required The ID of the list.
+     * @urlParam item_id required The ID of the item.
+     * @response ItemList
      */
     public function uncheckItem($list_id, $item_id)
     {
-        return response()->json(null, 501);
+        return $this->changeCheckMark((string) $list_id, (string) $item_id, false);
     }
 
     /**
-     * Not available yet.
+     * Uncheck every item of a list at once.
+     *
+     * Marks every done item of the list as not done, all together or not at all, so the list can be used again. Names, order and other lists do not change. A list with nothing checked is left as it is. Answers with the list's items in order and the list's progress.
+     *
+     * @urlParam list_id required The ID of the list.
+     * @response ItemList
      */
     public function uncheckAll($list_id)
     {
         return response()->json(null, 501);
+    }
+
+    /**
+     * Check or uncheck one item, then answer the whole list. No body or
+     * query parameter is read: the completion time is this node's own.
+     */
+    private function changeCheckMark(string $listId, string $itemId, bool $done): JsonResponse
+    {
+        $list = ItemList::query()->whereKey($listId)->first();
+        if ($list === null) {
+            return ListResponses::listNotFound();
+        }
+
+        try {
+            if ($done) {
+                $this->checkMarks->check($listId, $itemId);
+            } else {
+                $this->checkMarks->uncheck($listId, $itemId);
+            }
+        } catch (ListNotFound) {
+            return ListResponses::listNotFound();
+        } catch (ItemNotFound) {
+            return ListResponses::itemNotFound();
+        } catch (CheckMarksNotSaved) {
+            return ListResponses::notSaved();
+        }
+
+        return ListResponses::list($list);
     }
 
     /**

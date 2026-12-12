@@ -234,6 +234,42 @@ class ProgressTest extends TestCase
     }
 
     // ---------------------------------------------------------------
+    // progress after checks made through the routes
+    // ---------------------------------------------------------------
+
+    /** POST $action (check or uncheck) for $itemId; returns the list answer. */
+    private function mark(string $action, string $listId, string $itemId): array
+    {
+        Carbon::setTestNow(Carbon::now()->addSecond());
+        $response = $this->postJson($this->api("/lists/{$listId}/items/{$itemId}/{$action}"));
+        $response->assertOk();
+
+        return $response->json();
+    }
+
+    #[Test]
+    public function checks_and_unchecks_through_the_routes_move_the_progress_in_every_answer(): void
+    {
+        [$listId, $ids] = $this->makeList('Groceries', self::EIGHT);
+        foreach ([$ids[0], $ids[2], $ids[4]] as $itemId) {
+            $this->mark('check', $listId, $itemId);
+        }
+        $this->assertReadsShow($listId, 3, 8, 'three checked through the route');
+
+        $this->assertListProgress($this->mark('check', $listId, $ids[6]), 4, 8, 'check a fourth (answer)');
+        $this->assertReadsShow($listId, 4, 8, 'check a fourth');
+
+        $this->assertListProgress($this->mark('uncheck', $listId, $ids[6]), 3, 8, 'uncheck it (answer)');
+        $this->assertReadsShow($listId, 3, 8, 'uncheck it');
+
+        $this->deleteJson($this->api("/lists/{$listId}/items/{$ids[2]}"))->assertStatus(204);
+        $this->assertReadsShow($listId, 2, 7, 'remove a checked item');
+
+        $this->postJson($this->api("/lists/{$listId}/items"), ['name' => 'Flour'])->assertStatus(201);
+        $this->assertReadsShow($listId, 2, 8, 'add an item');
+    }
+
+    // ---------------------------------------------------------------
     // done and done_at per item
     // ---------------------------------------------------------------
 

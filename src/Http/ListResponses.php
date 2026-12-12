@@ -23,6 +23,7 @@ final class ListResponses
     public const NO_LIST = 'No list with this id.';
     public const NO_ITEM = 'No item with this id in this list.';
     public const NO_NEIGHBOUR = 'The item to move next to is not in this list.';
+    public const NOT_SAVED = 'The change could not be saved. Nothing was changed.';
     public const NO_PLACE = 'Say where the item goes: "to" with "first" or "last", or "before" or "after" with the id of another item of this list.';
 
     /** One list with its live items in order. */
@@ -83,6 +84,15 @@ final class ListResponses
     public static function neighbourNotFound(): JsonResponse
     {
         return response()->json(['message' => self::NO_NEIGHBOUR], 404);
+    }
+
+    /**
+     * A change that could not be written or published and was undone. The
+     * cause is reported to the log, never answered.
+     */
+    public static function notSaved(): JsonResponse
+    {
+        return response()->json(['message' => self::NOT_SAVED], 503);
     }
 
     /** A move whose body does not name exactly one place in a valid form. */

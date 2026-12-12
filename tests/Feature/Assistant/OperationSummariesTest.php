@@ -233,6 +233,103 @@ class OperationSummariesTest extends TestCase
         }
     }
 
+    // ---------------------------------------------------------------
+    // checking items off
+    // ---------------------------------------------------------------
+
+    /** operationId => [path, summary, description] of the three check-mark operations, all POST. */
+    private const CHECK_OPERATIONS = [
+        'lists.items.check' => [
+            '/clarion-app/lists/lists/{list_id}/items/{item_id}/check',
+            'Check off one item of a list as done.',
+            'Marks a single item as done and records the time it was completed. The item keeps its name and place, and no other item changes. Checking an item that is already done changes nothing and keeps its completion time. Answers with the list\'s items in order, each with whether it is done and when, and the list\'s progress.',
+        ],
+        'lists.items.uncheck' => [
+            '/clarion-app/lists/lists/{list_id}/items/{item_id}/uncheck',
+            'Uncheck one item of a list.',
+            'Marks a single item as not done and clears its completion time. The item keeps its name and place, and no other item changes. Unchecking an item that is not done changes nothing. Answers with the list\'s items in order and the list\'s progress.',
+        ],
+        'lists.uncheckAll' => [
+            '/clarion-app/lists/lists/{list_id}/uncheck-all',
+            'Uncheck every item of a list at once.',
+            'Marks every done item of the list as not done, all together or not at all, so the list can be used again. Names, order and other lists do not change. A list with nothing checked is left as it is. Answers with the list\'s items in order and the list\'s progress.',
+        ],
+    ];
+
+    /** operationId => [method, path] of every operation the package had before checking items off. */
+    private const ROUTES_BEFORE_CHECKS = self::EXISTING_ROUTES + [
+        self::MOVE_ID => ['POST', self::MOVE_PATH],
+    ];
+
+    #[Test]
+    public function the_check_mark_operations_are_described_with_their_summaries_and_descriptions(): void
+    {
+        $byId = $this->byId();
+
+        foreach (self::CHECK_OPERATIONS as $id => [$path, $summary, $description]) {
+            $this->assertArrayHasKey($id, $byId, "{$id} is not in the description");
+            $operation = $byId[$id];
+            $this->assertSame('POST', $operation['method'], "{$id}: method");
+            $this->assertSame($path, $operation['path'], "{$id}: path");
+            $this->assertSame(self::withoutFinalPeriod($summary), self::withoutFinalPeriod((string) $operation['summary']), "{$id}: summary");
+            $this->assertSame($description, trim((string) $operation['description']), "{$id}: description");
+            $this->assertStringNotContainsString('resource', (string) $operation['summary'], "{$id}: the summary must not say \"resource\"");
+            $this->assertStringNotContainsString('resource', (string) $operation['description'], "{$id}: the description must not say \"resource\"");
+        }
+    }
+
+    #[Test]
+    public function the_check_mark_operations_are_offered_to_the_assistant(): void
+    {
+        $offered = [];
+        foreach ($this->offeredForPackage() as $operation) {
+            $offered[$operation['operationId']] = $operation;
+        }
+
+        foreach (self::CHECK_OPERATIONS as $id => [$path, $summary]) {
+            $this->assertArrayHasKey($id, $offered, "{$id} is not offered to the assistant");
+            $this->assertSame(self::withoutFinalPeriod($summary), self::withoutFinalPeriod((string) $offered[$id]['summary']), "{$id}: offered summary");
+        }
+    }
+
+    #[Test]
+    public function the_check_mark_operations_declare_no_request_body_field(): void
+    {
+        $description = $this->description();
+
+        foreach (self::CHECK_OPERATIONS as $id => [$path]) {
+            $operation = $description['paths'][$path]['post'] ?? null;
+            $this->assertIsArray($operation, "{$id} is in the description");
+            $this->assertSame($id, $operation['operationId'] ?? null, "{$id}: the operation at its path");
+
+            $schema = $operation['requestBody']['content']['application/json']['schema'] ?? null;
+            if ($schema === null) {
+                $this->assertArrayNotHasKey('requestBody', $operation, "{$id}: a request body without a JSON schema");
+                continue;
+            }
+            $schema = self::resolve($schema, $description);
+            $this->assertSame([], $schema['properties'] ?? [], "{$id}: the request body declares no field");
+            $this->assertSame([], $schema['required'] ?? [], "{$id}: the request body requires no field");
+        }
+    }
+
+    #[Test]
+    public function every_operation_from_before_checking_items_off_keeps_its_id_method_and_path(): void
+    {
+        $byId = $this->byId();
+
+        foreach (self::ROUTES_BEFORE_CHECKS as $id => [$method, $path]) {
+            $this->assertArrayHasKey($id, $byId, "the operation {$id} is gone or renamed");
+            $this->assertSame($method, $byId[$id]['method'], "{$id}: method");
+            $this->assertSame($path, $byId[$id]['path'], "{$id}: path");
+        }
+        $this->assertSame(
+            self::withoutFinalPeriod(self::MOVE_SUMMARY),
+            self::withoutFinalPeriod((string) $byId[self::MOVE_ID]['summary']),
+            'the move keeps its summary'
+        );
+    }
+
     /** A schema with a local "$ref" followed into the description's components. */
     private static function resolve(array $schema, array $description): array
     {
