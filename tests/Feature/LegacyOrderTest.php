@@ -8,6 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\RecordingMultiChain;
+use Tests\Support\ReplicatesRows;
 use Tests\Support\TwoNodes;
 use Tests\TestCase;
 
@@ -367,5 +368,111 @@ class LegacyOrderTest extends TestCase
 
         $names = $nodes->onNode('b', fn () => array_column($this->getJson($this->api("/lists/{$listId}"))->json('items'), 'name'));
         $this->assertSame(['Bread', 'Eggs', 'Brown eggs', 'Bread', 'Milk', 'Butter'], $names);
+    }
+
+    // ---------------------------------------------------------------
+    // journey continued: a whole-list save over the old surplus rows
+    // ---------------------------------------------------------------
+
+    /**
+     * Two peers, node A and node B, that both hold both generations the old
+     * whole-list save left behind: the old code ran on a third node (the
+     * default connection), and both peers replayed what it published through
+     * the real datastream:new-block. That third node itself holds the first
+     * generation removed, a divergence that predates this change and is not
+     * compared here.
+     *
+     * @return array{TwoNodes, string, array<string, string>, array<string, string>} nodes, list id, first and second generation ids by name
+     */
+    private function twoPeersWithBothGenerations(): array
+    {
+        $chain = $this->enableRecordingBridge();
+        $nodes = new TwoNodes($chain);
+
+        $first = [
+            'Milk'  => 'c1000000-0000-4000-8000-000000000001',
+            'Eggs'  => 'b1000000-0000-4000-8000-000000000001',
+            'Bread' => 'a1000000-0000-4000-8000-000000000001',
+        ];
+        $second = [
+            'Milk'  => '72000000-0000-4000-8000-000000000002',
+            'Eggs'  => '52000000-0000-4000-8000-000000000002',
+            'Bread' => '62000000-0000-4000-8000-000000000002',
+        ];
+
+        // Old store() and old update() on the origin node.
+        Carbon::setTestNow(Carbon::parse('2026-11-20 18:00:00.100000', 'UTC'));
+        $list = ItemList::create(['name' => 'Groceries']);
+        foreach ($first as $name => $id) {
+            Item::unguarded(fn () => $list->items()->create(['id' => $id, 'name' => $name]));
+        }
+        Carbon::setTestNow(Carbon::parse('2026-11-21 08:15:42.900000', 'UTC'));
+        $list->items()->delete();
+        foreach ($second as $name => $id) {
+            Item::unguarded(fn () => $list->items()->create(['id' => $id, 'name' => $name]));
+        }
+        $this->assertCount(7, $chain->published, 'premise: the old save published only the creates');
+
+        ReplicatesRows::replay($chain->published, TwoNodes::A);
+        ReplicatesRows::replay($chain->published, TwoNodes::B);
+        $chain->reset();
+        Carbon::setTestNow(Carbon::parse('2026-12-12 10:00:00.000000', 'UTC'));
+
+        foreach ([TwoNodes::A, TwoNodes::B] as $connection) {
+            $rows = $this->rowsOn($connection, (string) $list->getKey());
+            $this->assertCount(6, $rows);
+            foreach ($rows as $row) {
+                $this->assertNull($row['deleted_at'], "premise: {$connection} holds every row live");
+                $this->assertNull($row['position'], "premise: {$connection} holds every row without a position");
+            }
+        }
+
+        return [$nodes, (string) $list->getKey(), $first, $second];
+    }
+
+    #[Test]
+    public function on_that_peer_a_whole_list_save_by_name_keeps_the_first_generation_and_removes_the_surplus(): void
+    {
+        [$nodes, $listId, $first, $second] = $this->twoPeersWithBothGenerations();
+        $firstRowsBefore = array_intersect_key($this->rowsOn(TwoNodes::B, $listId), array_flip($first));
+
+        // The names once each, without ids, in the order the peer shows the first generation.
+        $response = $nodes->onNode('b', fn () => $this->putJson($this->api("/lists/{$listId}"), ['items' => [
+            ['name' => 'Bread'], ['name' => 'Eggs'], ['name' => 'Milk'],
+        ]]));
+        $response->assertStatus(200);
+
+        $this->assertSame(
+            [$first['Bread'], $first['Eggs'], $first['Milk']],
+            array_column($response->json('items'), 'id'),
+            'the first generation, the first of each name in the current order, is kept'
+        );
+        $this->assertSame(
+            $firstRowsBefore,
+            array_intersect_key($this->rowsOn(TwoNodes::B, $listId), array_flip($first)),
+            'the kept rows are not written: already in the order sent'
+        );
+
+        // The surplus removed one by one through the model: one published removal each.
+        $published = $nodes->chain->payloads();
+        $this->assertCount(3, $published, 'exactly the three removals are published');
+        $removedIds = [];
+        foreach ($published as $payload) {
+            $this->assertSame(self::ITEMS, $payload['tableName']);
+            $this->assertNotNull($payload['tableData']['deleted_at'] ?? null, 'each removal carries deleted_at');
+            $this->assertArrayHasKey('position', $payload['tableData']);
+            $removedIds[] = $payload['tableData']['id'];
+        }
+        $this->assertEqualsCanonicalizing(array_values($second), $removedIds);
+
+        $nodes->replayOnBoth();
+
+        $read = fn (string $node) => $nodes->onNode($node, fn () => array_map(
+            fn (array $i) => [$i['id'], $i['name']],
+            $this->getJson($this->api("/lists/{$listId}"))->assertOk()->json('items')
+        ));
+        $expected = [[$first['Bread'], 'Bread'], [$first['Eggs'], 'Eggs'], [$first['Milk'], 'Milk']];
+        $this->assertSame($expected, $read('b'), 'node B');
+        $this->assertSame($expected, $read('a'), 'node A shows the same after replaying the shared sequence');
     }
 }

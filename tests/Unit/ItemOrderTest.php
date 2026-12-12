@@ -185,6 +185,141 @@ class ItemOrderTest extends TestCase
         $this->assertLessThan(2 ** 53, $position);
     }
 
+    // ---------------------------------------------------------------
+    // placeSequence: positions for a whole-list save's sequence
+    // ---------------------------------------------------------------
+
+    /** A clock far ahead of every position below, so "now" is never mistaken for a kept value. */
+    private const LATER = self::TEN_OCLOCK + 3600 * 1000000;
+
+    public function test_place_sequence_keeps_strictly_increasing_matched_positions_and_writes_nothing(): void
+    {
+        $sequence = [
+            $this->item(self::id('1'), 5000, null),
+            $this->item(self::id('2'), null, '2026-12-12 10:00:00'),   // derived ten o'clock
+            $this->item(self::id('3'), self::TEN_OCLOCK + 5000, null),
+        ];
+
+        $this->assertSame([5000, null, self::TEN_OCLOCK + 5000], ItemOrder::placeSequence($sequence, self::LATER), 'every position kept, a NULL kept as NULL');
+    }
+
+    public function test_place_sequence_puts_new_entries_before_the_first_matched_item_one_step_apart(): void
+    {
+        $first = $this->item(self::id('1'), self::TEN_OCLOCK, null);
+        $last = $this->item(self::id('2'), self::TEN_OCLOCK + 50000, null);
+
+        $this->assertSame(
+            [self::TEN_OCLOCK - 2000, self::TEN_OCLOCK - 1000, self::TEN_OCLOCK, self::TEN_OCLOCK + 50000],
+            ItemOrder::placeSequence([null, null, $first, $last], self::LATER)
+        );
+
+        // Before an item without a position: counted from its derived value, which stays NULL.
+        $legacy = $this->item(self::id('3'), null, '2026-12-12 10:00:00');
+        $this->assertSame([self::TEN_OCLOCK - 1000, null], ItemOrder::placeSequence([null, $legacy], self::LATER));
+    }
+
+    public function test_place_sequence_spreads_new_entries_between_two_matched_items(): void
+    {
+        $a = $this->item(self::id('1'), self::TEN_OCLOCK, null);
+        $b = $this->item(self::id('2'), self::TEN_OCLOCK + 10000, null);
+
+        // k_a + floor((k_b - k_a)(j + 1) / (r + 1)) for r = 2.
+        $this->assertSame(
+            [self::TEN_OCLOCK, self::TEN_OCLOCK + 3333, self::TEN_OCLOCK + 6666, self::TEN_OCLOCK + 10000],
+            ItemOrder::placeSequence([$a, null, null, $b], self::LATER)
+        );
+
+        // Exactly one more than the run still fits: k_b - k_a = r + 1.
+        $c = $this->item(self::id('3'), self::TEN_OCLOCK + 3, null);
+        $this->assertSame(
+            [self::TEN_OCLOCK, self::TEN_OCLOCK + 1, self::TEN_OCLOCK + 2, self::TEN_OCLOCK + 3],
+            ItemOrder::placeSequence([$a, null, null, $c], self::LATER)
+        );
+    }
+
+    public function test_place_sequence_chains_new_entries_after_the_last_matched_item_as_adds_do(): void
+    {
+        $last = $this->item(self::id('1'), self::TEN_OCLOCK, null);
+
+        // Clock behind the last item: one step after it, then one step after that.
+        $behind = self::TEN_OCLOCK - 60 * 1000000;
+        $this->assertSame(
+            [self::TEN_OCLOCK, self::TEN_OCLOCK + 1000, self::TEN_OCLOCK + 2000],
+            ItemOrder::placeSequence([$last, null, null], $behind)
+        );
+
+        // Clock ahead: now, then one step after now.
+        $this->assertSame(
+            [self::TEN_OCLOCK, self::LATER, self::LATER + 1000],
+            ItemOrder::placeSequence([$last, null, null], self::LATER)
+        );
+    }
+
+    public function test_place_sequence_numbers_entries_from_now_when_no_item_is_matched(): void
+    {
+        $this->assertSame(
+            [self::LATER, self::LATER + 1000, self::LATER + 2000],
+            ItemOrder::placeSequence([null, null, null], self::LATER)
+        );
+        $this->assertSame([], ItemOrder::placeSequence([], self::LATER));
+    }
+
+    public function test_place_sequence_renumbers_when_a_run_of_new_entries_does_not_fit(): void
+    {
+        $a = $this->item(self::id('1'), self::TEN_OCLOCK, null);
+        $b = $this->item(self::id('2'), self::TEN_OCLOCK + 2, null);    // k_b - k_a = 2 = r: no room
+
+        $this->assertSame(
+            [self::LATER, self::LATER + 1000, self::LATER + 2000, self::LATER + 3000],
+            ItemOrder::placeSequence([$a, null, null, $b], self::LATER),
+            'every entry renumbered from now'
+        );
+    }
+
+    public function test_place_sequence_renumbers_a_reorder_and_marks_every_matched_item_whose_position_differs(): void
+    {
+        $milk = $this->item(self::id('1'), null, '2026-12-12 10:00:00');    // NULL, derived ten o'clock
+        $eggs = $this->item(self::id('2'), self::TEN_OCLOCK + 5000, null);
+        $bread = $this->item(self::id('3'), self::LATER + 1000, null);      // already holds the value it gets
+
+        $placed = ItemOrder::placeSequence([$eggs, $milk, $bread], self::LATER);
+
+        $this->assertSame([self::LATER, self::LATER + 1000, self::LATER + 2000], $placed);
+        // A slot is written when its answer differs from the stored position.
+        $this->assertNotSame($eggs->position, $placed[0], 'eggs moved: written');
+        $this->assertNotSame($milk->position, $placed[1], 'a NULL position that is renumbered is written');
+        $this->assertSame(self::LATER + 2000, $placed[2]);
+
+        // The same three in their order stay as they are.
+        $this->assertSame(
+            [null, self::TEN_OCLOCK + 5000, self::LATER + 1000],
+            ItemOrder::placeSequence([$milk, $eggs, $bread], self::LATER)
+        );
+
+        // A renumbered item whose stored position equals its new one is not written.
+        $atNow = $this->item(self::id('4'), self::LATER + 1000, null);
+        $early = $this->item(self::id('5'), self::TEN_OCLOCK, null);
+        $this->assertSame(
+            [self::LATER, self::LATER + 1000],
+            ItemOrder::placeSequence([$this->item(self::id('6'), self::LATER + 99000, null), $atNow], self::LATER)
+        );
+        $this->assertSame([self::TEN_OCLOCK, self::LATER + 1000], ItemOrder::placeSequence([$early, $atNow], self::LATER), 'in order: kept');
+    }
+
+    public function test_place_sequence_settles_equal_positions_by_id(): void
+    {
+        $low = $this->item(self::id('1'), self::TEN_OCLOCK, null);
+        $high = $this->item(self::id('2'), self::TEN_OCLOCK, null);
+
+        $this->assertSame([self::TEN_OCLOCK, self::TEN_OCLOCK], ItemOrder::placeSequence([$low, $high], self::LATER), 'equal positions in id order: kept');
+        $this->assertSame([self::LATER, self::LATER + 1000], ItemOrder::placeSequence([$high, $low], self::LATER), 'equal positions against id order: renumbered');
+        $this->assertSame(
+            [self::LATER, self::LATER + 1000, self::LATER + 2000],
+            ItemOrder::placeSequence([$low, null, $high], self::LATER),
+            'no room between two equal positions: renumbered'
+        );
+    }
+
     /** @return \Generator<list<string>> */
     private static function permutations(array $values): \Generator
     {

@@ -9,9 +9,11 @@ use Illuminate\Support\Facades\Validator;
 use ClarionApp\ListsBackend\Http\ListResponses;
 use ClarionApp\ListsBackend\Http\Rules\PlainName;
 use ClarionApp\ListsBackend\Items\ItemChanges;
+use ClarionApp\ListsBackend\Items\ItemListedTwice;
 use ClarionApp\ListsBackend\Items\ItemNotFound;
 use ClarionApp\ListsBackend\Items\ItemOrder;
 use ClarionApp\ListsBackend\Items\ListNotFound;
+use ClarionApp\ListsBackend\Items\WholeListSave;
 use ClarionApp\ListsBackend\Models\ItemList;
 use ClarionApp\ListsBackend\Models\Item;
 use App\Http\Controllers\Controller;
@@ -19,9 +21,14 @@ use App\Http\Controllers\Controller;
 class ListController extends Controller
 {
     private const BODY_NOT_AN_OBJECT = 'The request body must be a JSON object.';
+    private const ITEMS_SHAPE = 'Items must be a list of entries, each with a name.';
+    private const LISTED_TWICE = 'The same item is listed more than once.';
+    private const TOO_MANY_FOR_A_FORM = 'Too many items for a form submission; send the list as JSON.';
 
-    public function __construct(private readonly ItemChanges $items)
-    {
+    public function __construct(
+        private readonly ItemChanges $items,
+        private readonly WholeListSave $wholeListSave,
+    ) {
     }
 
     /**
@@ -41,14 +48,9 @@ class ListController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'items' => 'sometimes|array',
-            'items.*.name' => 'required|string|max:255',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 400);
+        $refusal = $this->refuseInvalidList($request, true);
+        if ($refusal !== null) {
+            return $refusal;
         }
 
         $list = DB::transaction(function () use ($request) {
@@ -89,6 +91,9 @@ class ListController extends Controller
 
     /**
      * Update the specified list in storage.
+     *
+     * Saves the list's name and, when `items` is sent, all of its items at once. An item sent with its id is kept and renamed if its name differs. An item sent without an id is matched to an existing item of the same name, otherwise it is added. Items left out are removed. The order sent becomes the list's order. Leave `items` out to change only the name; send an empty `items` to empty the list. To add, rename or remove a single item, use the single-item operations instead.
+     *
      * @urlParam id required The ID of the list.
      * @bodyParam name string The name of the list.
      * @bodyParam items array An array of items. Example: [{"name": "Item 1"}, {"name": "Item 2"}]
@@ -101,26 +106,29 @@ class ListController extends Controller
             return ListResponses::listNotFound();
         }
 
-        $validator = Validator::make($request->all(), [
-            'name' => 'sometimes|required|string|max:255',
-            'items' => 'sometimes|array',
-            'items.*.name' => 'required|string|max:255',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 400);
+        $refusal = $this->refuseInvalidList($request, false);
+        if ($refusal !== null) {
+            return $refusal;
         }
 
-        $list->update($request->only('name'));
-
-        if ($request->has('items')) {
-            $list->items()->delete();
-            foreach ($request->items as $item) {
-                $list->items()->create($item);
+        $entries = null;
+        if ($request->exists('items')) {
+            $entries = [];
+            foreach (array_values((array) $request->input('items')) as $entry) {
+                $entries[] = ['id' => $entry['id'] ?? null, 'name' => $entry['name']];
             }
         }
+        $name = $request->exists('name') ? $request->input('name') : null;
 
-        return response()->json($list->load('items'));
+        try {
+            $this->wholeListSave->save((string) $list->getKey(), $name, $entries);
+        } catch (ListNotFound) {
+            return ListResponses::listNotFound();
+        } catch (ItemListedTwice) {
+            return ListResponses::invalid(['items' => [self::LISTED_TWICE]]);
+        }
+
+        return ListResponses::list($list);
     }
 
     /**
@@ -232,6 +240,61 @@ class ListController extends Controller
         }
 
         return null;
+    }
+
+    /**
+     * The refusal of a list's body (creating it, or saving it whole), or null
+     * when it is acceptable: first a JSON body that is not a JSON object, then
+     * a form-encoded body PHP may have cut short, then the fields. Whether an
+     * item is listed twice depends on the stored items, so the save itself
+     * decides that, before it writes anything.
+     */
+    private function refuseInvalidList(Request $request, bool $creating): ?JsonResponse
+    {
+        if (! self::bodyIsAJsonObject($request)) {
+            return ListResponses::invalid(['body' => [self::BODY_NOT_AN_OBJECT]]);
+        }
+
+        // PHP drops form fields beyond max_input_vars without a word, and a
+        // cut whole-list save would remove the items that were cut off.
+        if (! $request->isJson()) {
+            $leaves = 0;
+            $fields = $request->request->all();
+            array_walk_recursive($fields, function () use (&$leaves) {
+                $leaves++;
+            });
+            if ($leaves >= (int) ini_get('max_input_vars')) {
+                return ListResponses::invalid(['items' => [self::TOO_MANY_FOR_A_FORM]]);
+            }
+        }
+
+        $rules = ['name' => $creating ? [PlainName::forList()] : ['sometimes', PlainName::forList()]];
+
+        $itemsShapeRefused = false;
+        if ($request->exists('items')) {
+            $items = $request->input('items');
+            $itemsShapeRefused = ! is_array($items) || ! array_is_list($items);
+            foreach ($itemsShapeRefused ? [] : $items as $entry) {
+                if (! is_array($entry)) {
+                    $itemsShapeRefused = true;
+                    break;
+                }
+            }
+            if (! $itemsShapeRefused) {
+                $rules['items.*.name'] = [PlainName::forItem()];
+            }
+        }
+
+        $errors = [];
+        $validator = Validator::make($request->all(), $rules);
+        if ($validator->fails()) {
+            $errors = $validator->errors()->toArray();
+        }
+        if ($itemsShapeRefused) {
+            $errors['items'] = [self::ITEMS_SHAPE];
+        }
+
+        return $errors === [] ? null : ListResponses::invalid($errors);
     }
 
     /**

@@ -122,4 +122,20 @@ class OperationSummariesTest extends TestCase
             $this->assertContains($id, $ids, "the existing operation {$id} is gone or renamed");
         }
     }
+
+    #[Test]
+    public function the_whole_list_save_keeps_its_summary_and_describes_the_matching_rule(): void
+    {
+        $byId = $this->byId();
+        $this->assertArrayHasKey('lists.update', $byId);
+        $operation = $byId['lists.update'];
+
+        $this->assertSame('PUT', $operation['method']);
+        $this->assertSame('/clarion-app/lists/lists/{id}', $operation['path']);
+        $this->assertSame('Update the specified list in storage', self::withoutFinalPeriod((string) $operation['summary']));
+        $this->assertSame(
+            'Saves the list\'s name and, when `items` is sent, all of its items at once. An item sent with its id is kept and renamed if its name differs. An item sent without an id is matched to an existing item of the same name, otherwise it is added. Items left out are removed. The order sent becomes the list\'s order. Leave `items` out to change only the name; send an empty `items` to empty the list. To add, rename or remove a single item, use the single-item operations instead.',
+            trim((string) $operation['description'])
+        );
+    }
 }

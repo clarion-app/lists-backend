@@ -90,4 +90,101 @@ final class ItemOrder
     {
         return $after === null ? $now : max($now, $after + self::STEP);
     }
+
+    /**
+     * Positions for a whole-list save's sequence of entries: each slot is the
+     * matched live item, or null for an entry that becomes a new item. The
+     * answer holds one position per slot; for a matched item, a value equal
+     * to its stored position (null included) means it is not written.
+     *
+     * @param list<Item|null> $sequence
+     * @return list<int|null>
+     */
+    public static function placeSequence(array $sequence, int $now): array
+    {
+        $sequence = array_values($sequence);
+
+        $kept = self::keepMatched($sequence, $now);
+        if ($kept !== null) {
+            return $kept;
+        }
+
+        // The matched items were reordered, or a run of new entries has no
+        // room between its neighbours: number the whole sequence from now.
+        $placed = [];
+        foreach ($sequence as $i => $_) {
+            $placed[] = $now + $i * self::STEP;
+        }
+
+        return $placed;
+    }
+
+    /**
+     * The positions that keep every matched item where it is, or null when
+     * that is impossible: the matched items, in the order sent, must strictly
+     * increase by (effective position, id), and every run of new entries
+     * between two of them must fit in the gap.
+     *
+     * @param list<Item|null> $sequence
+     * @return list<int|null>|null
+     */
+    private static function keepMatched(array $sequence, int $now): ?array
+    {
+        $placed = [];
+        $run = [];          // indexes of new entries since the last matched item
+        $previous = null;   // the last matched item
+
+        foreach ($sequence as $i => $item) {
+            if ($item === null) {
+                $run[] = $i;
+                continue;
+            }
+
+            if ($previous !== null && self::compare($previous, $item) >= 0) {
+                return null;
+            }
+
+            $k = self::effective($item);
+            if ($previous === null) {
+                // Before the first matched item: one step apart, ending one
+                // step before it.
+                $r = count($run);
+                foreach ($run as $j => $index) {
+                    $placed[$index] = $k - ($r - $j) * self::STEP;
+                }
+            } elseif ($run !== []) {
+                // Between two matched items: spread evenly across the gap.
+                $ka = self::effective($previous);
+                $r = count($run);
+                if ($k - $ka <= $r) {
+                    return null;
+                }
+                foreach ($run as $j => $index) {
+                    $placed[$index] = $ka + intdiv(($k - $ka) * ($j + 1), $r + 1);
+                }
+            }
+
+            $placed[$i] = $item->getAttribute('position') === null ? null : (int) $item->getAttribute('position');
+            $run = [];
+            $previous = $item;
+        }
+
+        if ($previous === null) {
+            // Nothing matched: number from now.
+            foreach ($run as $j => $index) {
+                $placed[$index] = $now + $j * self::STEP;
+            }
+        } else {
+            // After the last matched item: as single adds would be placed.
+            $after = self::effective($previous);
+            foreach ($run as $index) {
+                $after = self::next($after, $now);
+                $placed[$index] = $after;
+            }
+        }
+
+        ksort($placed);
+
+        return array_values($placed);
+    }
 }
