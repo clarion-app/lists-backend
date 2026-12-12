@@ -279,6 +279,30 @@ class ListController extends Controller
     }
 
     /**
+     * Not available yet.
+     */
+    public function checkItem($list_id, $item_id)
+    {
+        return response()->json(null, 501);
+    }
+
+    /**
+     * Not available yet.
+     */
+    public function uncheckItem($list_id, $item_id)
+    {
+        return response()->json(null, 501);
+    }
+
+    /**
+     * Not available yet.
+     */
+    public function uncheckAll($list_id)
+    {
+        return response()->json(null, 501);
+    }
+
+    /**
      * The refusal of a single-item body, or null when it carries an
      * acceptable item name: first a JSON body that is not a JSON object, then
      * the name itself, read from the body only.

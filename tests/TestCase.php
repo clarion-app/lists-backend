@@ -131,12 +131,14 @@ abstract class TestCase extends BaseTestCase
         });
 
         // Column for column, src/Migrations/2024_07_12_100000_create_items_table.php
-        // plus 2026_12_12_000000_add_position_to_lists_items_table.php.
+        // plus 2026_12_12_000000_add_position_to_lists_items_table.php
+        // plus 2026_12_13_000000_add_done_at_to_lists_items_table.php.
         $schema->create('clarion_app_lists_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('item_list_id');
             $table->string('name');
             $table->bigInteger('position')->nullable();
+            $table->dateTime('done_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
 

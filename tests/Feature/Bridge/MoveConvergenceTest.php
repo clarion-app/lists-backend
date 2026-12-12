@@ -519,6 +519,70 @@ class MoveConvergenceTest extends TestCase
     }
 
     // ---------------------------------------------------------------
+    // a check mark held on one node, a rename or whole-list save on the other
+    // ---------------------------------------------------------------
+
+    /**
+     * Eggs checked on node B as a check made there leaves the row (set on
+     * B's row directly: its own payload is not part of these cases). Returns
+     * B's raw done_at.
+     */
+    private function checkedOnBOnly(): string
+    {
+        $doneAt = '2026-12-12 09:30:00';
+        DB::connection(TwoNodes::B)->table(self::ITEMS)->where('id', $this->ids['Eggs'])->update(['done_at' => $doneAt]);
+        $this->assertNull(
+            DB::connection(TwoNodes::A)->table(self::ITEMS)->where('id', $this->ids['Eggs'])->value('done_at'),
+            'premise: node A holds Eggs unchecked'
+        );
+
+        return $doneAt;
+    }
+
+    /** @return array<string, mixed> Eggs' row on $node, all columns */
+    private function eggsOn(string $node): array
+    {
+        return (array) DB::connection(TwoNodes::connection($node))->table(self::ITEMS)->where('id', $this->ids['Eggs'])->first();
+    }
+
+    #[Test]
+    public function a_rename_on_one_node_keeps_the_check_mark_held_on_the_other(): void
+    {
+        $doneAt = $this->checkedOnBOnly();
+        Carbon::setTestNow(Carbon::now()->addSeconds(10));
+
+        $this->rename('a', 'Eggs', 'Brown eggs')();
+        $this->nodes->replayOnBoth();
+
+        $onB = $this->eggsOn('b');
+        $this->assertSame('Brown eggs', $onB['name'], 'the rename applied on node B');
+        $this->assertSame($doneAt, $onB['done_at'], 'node B keeps its own check mark after node A\'s rename');
+    }
+
+    #[Test]
+    public function a_whole_list_save_that_renames_and_re_places_on_one_node_keeps_the_check_mark_held_on_the_other(): void
+    {
+        $doneAt = $this->checkedOnBOnly();
+        Carbon::setTestNow(Carbon::now()->addSeconds(10));
+
+        $this->saveWhole('a', ['Milk', 'Bread', 'Eggs', 'Butter'], ['Eggs' => 'Brown eggs'])();
+        $published = $this->nodes->chain->payloadsForTable(self::ITEMS);
+        $eggs = array_values(array_filter($published, fn (array $p) => ($p['tableData']['id'] ?? null) === $this->ids['Eggs']));
+        $this->assertNotSame([], $eggs, 'premise: the save published Eggs');
+        $last = end($eggs)['tableData'];
+        $this->assertArrayHasKey('name', $last, 'premise: Eggs was renamed');
+        $this->assertArrayHasKey('position', $last, 'premise: Eggs was re-placed');
+
+        $this->nodes->replayOnBoth();
+
+        $onA = $this->eggsOn('a');
+        $onB = $this->eggsOn('b');
+        $this->assertSame('Brown eggs', $onB['name'], 'the rename applied on node B');
+        $this->assertSame((int) $onA['position'], (int) $onB['position'], 'the new place applied on node B');
+        $this->assertSame($doneAt, $onB['done_at'], 'node B keeps its own check mark after node A\'s whole-list save');
+    }
+
+    // ---------------------------------------------------------------
     // more helpers
     // ---------------------------------------------------------------
 

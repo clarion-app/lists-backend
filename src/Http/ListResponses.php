@@ -2,6 +2,7 @@
 
 namespace ClarionApp\ListsBackend\Http;
 
+use ClarionApp\ListsBackend\Items\DoneTime;
 use ClarionApp\ListsBackend\Items\ItemOrder;
 use ClarionApp\ListsBackend\Models\Item;
 use ClarionApp\ListsBackend\Models\ItemList;
@@ -11,6 +12,11 @@ use Illuminate\Http\JsonResponse;
  * Every answer of the package that carries a list or an item, and the fixed
  * refusals. Lists and items are read afresh and a list's items are always in
  * list order (ItemOrder::sort()).
+ *
+ * Every item answered carries done and done_at (ISO 8601 UTC) and every list
+ * answered carries its progress, counted from the items already loaded. These
+ * are added to plain arrays here, never to the model, so a published payload
+ * only ever holds columns.
  */
 final class ListResponses
 {
@@ -49,7 +55,7 @@ final class ListResponses
     {
         $fresh = Item::withTrashed()->whereKey($item->getKey())->first() ?? $item;
 
-        return response()->json($fresh->toArray(), $status);
+        return response()->json(self::itemBody($fresh), $status);
     }
 
     /** A removal's answer: no content. */
@@ -89,7 +95,30 @@ final class ListResponses
     private static function listBody(ItemList $list, iterable $items): array
     {
         $body = $list->withoutRelations()->toArray();
-        $body['items'] = array_map(fn (Item $item) => $item->toArray(), ItemOrder::sort($items));
+        $body['items'] = array_map(fn (Item $item) => self::itemBody($item), ItemOrder::sort($items));
+
+        $done = 0;
+        foreach ($body['items'] as $item) {
+            if ($item['done'] === true) {
+                $done++;
+            }
+        }
+        $body['progress'] = ['done' => $done, 'total' => count($body['items'])];
+
+        return $body;
+    }
+
+    /** One item's columns, its done state, and its completion time as ISO 8601 UTC. */
+    private static function itemBody(Item $item): array
+    {
+        // The raw stored literal: no cast and no accessor stands between it
+        // and the answer. Answers are always built from fresh reads.
+        $raw = $item->getRawOriginal('done_at');
+
+        $body = $item->toArray();
+        unset($body['done_at']);
+        $body['done'] = $raw !== null;
+        $body['done_at'] = $raw === null ? null : DoneTime::iso(is_scalar($raw) ? (string) $raw : null);
 
         return $body;
     }

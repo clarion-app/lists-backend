@@ -26,8 +26,10 @@ use Tests\TestCase;
  *
  * An update of an existing item publishes only the columns it owns: a change
  * of place exactly id, position and updated_at; a change of name every column
- * but position; both together the whole row. A peer applies only the keys a
- * payload carries, so a move and a rename made apart both survive.
+ * but position and done_at; both together every column but done_at. A peer
+ * applies only the keys a payload carries, so a move, a rename and a check
+ * mark made apart all survive. A create carries no done_at key (a peer
+ * inserts NULL); a removal carries the whole row, done_at included.
  */
 class PayloadTest extends TestCase
 {
@@ -35,9 +37,11 @@ class PayloadTest extends TestCase
     private const LISTS = 'clarion_app_lists_item_lists';
 
     /** Every column of the items table. */
-    private const ALL_COLUMNS = ['id', 'item_list_id', 'name', 'position', 'created_at', 'updated_at', 'deleted_at'];
-    /** What a change of name alone publishes: every column but position. */
+    private const ALL_COLUMNS = ['id', 'item_list_id', 'name', 'position', 'done_at', 'created_at', 'updated_at', 'deleted_at'];
+    /** What a change of name alone publishes: every column but position and done_at. */
     private const NAME_ONLY = ['id', 'item_list_id', 'name', 'created_at', 'updated_at', 'deleted_at'];
+    /** What a change of name and place together publishes: every column but done_at. */
+    private const NAME_AND_POSITION = ['id', 'item_list_id', 'name', 'position', 'created_at', 'updated_at', 'deleted_at'];
     /** What a change of place alone publishes. */
     private const POSITION_ONLY = ['id', 'position', 'updated_at'];
 
@@ -119,9 +123,25 @@ class PayloadTest extends TestCase
 
         $data = $this->assertOneItemPayload(['id', 'position', 'name', 'item_list_id'], 'add');
         $this->assertExactKeys(['id', 'item_list_id', 'name', 'position', 'created_at', 'updated_at'], $data, 'add: the whole new row');
+        $this->assertArrayNotHasKey('done_at', $data, 'add: a create carries no done_at');
         $this->assertSame($response->json('id'), $data['id']);
         $this->assertSame('Bread', $data['name']);
         $this->assertIsInt($data['position']);
+    }
+
+    #[Test]
+    public function a_create_with_items_publishes_each_new_item_without_done_at(): void
+    {
+        $response = $this->postJson($this->api('/lists'), ['name' => 'Packing', 'items' => [['name' => 'Socks'], ['name' => 'Tent']]]);
+        $response->assertStatus(201);
+
+        $items = $this->chain->payloadsForTable(self::ITEMS);
+        $this->assertCount(2, $items, 'premise: both new items are published');
+        foreach ($items as $payload) {
+            $data = $payload['tableData'] ?? [];
+            $this->assertAppliable(self::ITEMS, $data, ['id', 'position', 'name', 'item_list_id'], "created item {$data['name']}");
+            $this->assertArrayNotHasKey('done_at', $data, "created item {$data['name']}: a create carries no done_at");
+        }
     }
 
     #[Test]
@@ -132,6 +152,7 @@ class PayloadTest extends TestCase
 
         $data = $this->assertOneItemPayload(['id', 'name', 'deleted_at'], 'rename');
         $this->assertArrayNotHasKey('position', $data, 'a rename never carries the place');
+        $this->assertArrayNotHasKey('done_at', $data, 'a rename never carries the check mark');
         $this->assertExactKeys(self::NAME_ONLY, $data, 'rename');
         $this->assertSame($this->ids['Eggs'], $data['id']);
         $this->assertSame('Brown eggs', $data['name']);
@@ -145,6 +166,7 @@ class PayloadTest extends TestCase
 
         $data = $this->assertOneItemPayload(['id', 'position', 'deleted_at'], 'remove');
         $this->assertExactKeys(self::ALL_COLUMNS, $data, 'remove: the whole row');
+        $this->assertArrayHasKey('done_at', $data, 'remove: the whole row carries done_at');
         $this->assertSame($this->ids['Milk'], $data['id']);
         $this->assertNotNull($data['deleted_at']);
     }
@@ -223,15 +245,17 @@ class PayloadTest extends TestCase
 
         $this->assertAppliable(self::ITEMS, $published[$ids['Eggs']], ['id', 'name', 'deleted_at'], 'renamed');
         $this->assertArrayNotHasKey('position', $published[$ids['Eggs']], 'renamed only: the place is not carried');
+        $this->assertArrayNotHasKey('done_at', $published[$ids['Eggs']], 'renamed only: the check mark is not carried');
         $this->assertExactKeys(self::NAME_ONLY, $published[$ids['Eggs']], 'renamed only');
         $this->assertSame('Brown eggs', $published[$ids['Eggs']]['name']);
         $this->assertNull($published[$ids['Eggs']]['deleted_at']);
 
         $this->assertAppliable(self::ITEMS, $published[$jam], ['id', 'position', 'name', 'item_list_id'], 'new');
+        $this->assertArrayNotHasKey('done_at', $published[$jam], 'new: a create carries no done_at');
         $this->assertIsInt($published[$jam]['position']);
 
         $this->assertAppliable(self::ITEMS, $published[$ids['Butter']], ['id', 'position', 'deleted_at'], 'removed');
-        $this->assertExactKeys(self::ALL_COLUMNS, $published[$ids['Butter']], 'removed: the whole row');
+        $this->assertExactKeys(self::ALL_COLUMNS, $published[$ids['Butter']], 'removed: the whole row, done_at included');
         $this->assertNotNull($published[$ids['Butter']]['deleted_at']);
     }
 
@@ -251,7 +275,8 @@ class PayloadTest extends TestCase
         $this->assertEqualsCanonicalizing(array_values($ids), array_keys($published), 'premise: the reorder renumbers every item');
         $bread = $published[$ids['Bread']];
         $this->assertAppliable(self::ITEMS, $bread, ['id', 'position', 'name', 'deleted_at'], 'renamed and moved');
-        $this->assertExactKeys(self::ALL_COLUMNS, $bread, 'renamed and moved: the whole row');
+        $this->assertExactKeys(self::NAME_AND_POSITION, $bread, 'renamed and moved: every column but done_at');
+        $this->assertArrayNotHasKey('done_at', $bread, 'renamed and moved: the check mark is not carried');
         $this->assertSame('Rye bread', $bread['name'], 'the new name');
         $this->assertSame(
             DB::table(self::ITEMS)->where('id', $ids['Bread'])->value('position'),
@@ -316,6 +341,7 @@ class PayloadTest extends TestCase
         $this->assertTrue($writer->save($item), 'the name change is written');
         $second = $this->assertOneItemPayload(['id', 'name'], 'second save');
         $this->assertExactKeys(self::NAME_ONLY, $second, 'second save: name only, on the same instance');
+        $this->assertArrayNotHasKey('done_at', $second, 'second save: the check mark is not carried');
         $this->assertSame('Brown eggs', $second['name']);
         $this->assertNull($second['deleted_at']);
     }
@@ -509,6 +535,7 @@ class PayloadTest extends TestCase
         foreach (array_slice($payloads, 1) as $payload) {
             $data = $payload['tableData'] ?? [];
             $this->assertAppliable(self::ITEMS, $data, ['id', 'position', 'name', 'item_list_id'], "cloned item {$data['name']}");
+            $this->assertArrayNotHasKey('done_at', $data, "cloned item {$data['name']}: a create carries no done_at");
             $this->assertSame($cloneId, $data['item_list_id']);
             $this->assertNotContains($data['id'], $this->ids, 'a new item id');
             $this->assertIsInt($data['position']);
@@ -530,6 +557,7 @@ class PayloadTest extends TestCase
         foreach (array_slice($payloads, 0, 2) as $payload) {
             $data = $payload['tableData'] ?? [];
             $this->assertAppliable(self::ITEMS, $data, ['id', 'position', 'deleted_at'], 'removed item');
+            $this->assertExactKeys(self::ALL_COLUMNS, $data, 'removed item: the whole row, done_at included');
             $this->assertNotNull($data['deleted_at']);
         }
         $this->assertEqualsCanonicalizing(array_values($this->ids), array_column(array_column(array_slice($payloads, 0, 2), 'tableData'), 'id'));
