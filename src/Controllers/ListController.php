@@ -12,6 +12,7 @@ use ClarionApp\ListsBackend\Items\ItemChanges;
 use ClarionApp\ListsBackend\Items\ItemListedTwice;
 use ClarionApp\ListsBackend\Items\ItemNotFound;
 use ClarionApp\ListsBackend\Items\ItemOrder;
+use ClarionApp\ListsBackend\Items\ListCopier;
 use ClarionApp\ListsBackend\Items\ListNotFound;
 use ClarionApp\ListsBackend\Items\WholeListSave;
 use ClarionApp\ListsBackend\Models\ItemList;
@@ -28,6 +29,7 @@ class ListController extends Controller
     public function __construct(
         private readonly ItemChanges $items,
         private readonly WholeListSave $wholeListSave,
+        private readonly ListCopier $listCopier,
     ) {
     }
 
@@ -138,11 +140,13 @@ class ListController extends Controller
      */
     public function destroy($id)
     {
-        $list = ItemList::findOrFail($id);
-        $list->items()->delete();
-        $list->delete();
+        try {
+            $this->items->removeList((string) $id);
+        } catch (ListNotFound) {
+            return ListResponses::listNotFound();
+        }
 
-        return response()->json(null, 204);
+        return ListResponses::removed();
     }
 
     /**
@@ -327,16 +331,12 @@ class ListController extends Controller
      */
     public function clone($id)
     {
-        $originalList = ItemList::with('items')->findOrFail($id);
-        $clonedList = $originalList->replicate();
-        $clonedList->save();
-
-        foreach ($originalList->items as $item) {
-            $clonedItem = $item->replicate();
-            $clonedItem->item_list_id = $clonedList->id;
-            $clonedItem->save();
+        try {
+            $copy = $this->listCopier->clone((string) $id);
+        } catch (ListNotFound) {
+            return ListResponses::listNotFound();
         }
 
-        return response()->json($clonedList->load('items'), 201);
+        return ListResponses::list($copy, 201);
     }
 }

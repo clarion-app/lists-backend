@@ -50,6 +50,12 @@ final class ListResponses
         return response()->json($fresh->toArray(), $status);
     }
 
+    /** A removal's answer: no content. */
+    public static function removed(): JsonResponse
+    {
+        return response()->json(null, 204);
+    }
+
     /** @param array<string, list<string>> $errors field => messages */
     public static function invalid(array $errors): JsonResponse
     {

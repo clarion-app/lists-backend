@@ -13,8 +13,9 @@ use Tests\TestCase;
 /**
  * What a change publishes on the bridge: a single-item change exactly one
  * item row, nothing for the list row or any other item; a whole-list save
- * exactly the rows it changed, each once; a refused change or an identical
- * repeat nothing.
+ * exactly the rows it changed, each once; a clone a bare new list row and its
+ * new items; a list removal each live item's removal, then the list; a
+ * refused change or an identical repeat nothing.
  *
  * Every published row must be appliable on a peer: its keys are a subset of
  * the table's columns (no relation key), and the keys a peer needs are
@@ -314,5 +315,124 @@ class PayloadTest extends TestCase
         $this->assertSame($onA, $onB, 'node A and node B show the same items, names, positions and order');
         $this->assertSame([$ids['Bread'], $ids['Milk']], [$onB[0][0], $onB[2][0]], 'the kept ids on node B');
         $this->assertNotNull(DB::connection(TwoNodes::B)->table(self::ITEMS)->where('id', $ids['Eggs'])->value('deleted_at'), 'the removal reached node B');
+    }
+
+    // ---------------------------------------------------------------
+    // clone and list removal
+    // ---------------------------------------------------------------
+
+    #[Test]
+    public function a_clone_publishes_a_bare_list_row_then_each_new_item_with_its_position(): void
+    {
+        $response = $this->postJson($this->api("/lists/{$this->listId}/clone"));
+        $response->assertStatus(201);
+        $cloneId = (string) $response->json('id');
+
+        $payloads = $this->chain->payloads();
+        $this->assertSame(
+            [self::LISTS, self::ITEMS, self::ITEMS],
+            array_map(fn (array $p) => $p['tableName'] ?? null, $payloads),
+            'the new list row, then its two items; nothing of the source'
+        );
+
+        $list = $payloads[0]['tableData'] ?? [];
+        $this->assertArrayNotHasKey('items', $list, 'the list row carries no items relation');
+        $this->assertAppliable(self::LISTS, $list, ['id', 'name'], 'cloned list');
+        $this->assertSame($cloneId, $list['id']);
+
+        $sourcePositions = DB::table(self::ITEMS)->where('item_list_id', $this->listId)->pluck('position', 'name')->all();
+        foreach (array_slice($payloads, 1) as $payload) {
+            $data = $payload['tableData'] ?? [];
+            $this->assertAppliable(self::ITEMS, $data, ['id', 'position', 'name', 'item_list_id'], "cloned item {$data['name']}");
+            $this->assertSame($cloneId, $data['item_list_id']);
+            $this->assertNotContains($data['id'], $this->ids, 'a new item id');
+            $this->assertIsInt($data['position']);
+            $this->assertSame($sourcePositions[$data['name']], $data['position'], "{$data['name']}: the source item's position");
+        }
+    }
+
+    #[Test]
+    public function a_list_removal_publishes_each_item_removal_with_deleted_at_then_the_list(): void
+    {
+        $this->deleteJson($this->api("/lists/{$this->listId}"))->assertStatus(204);
+
+        $payloads = $this->chain->payloads();
+        $this->assertSame(
+            [self::ITEMS, self::ITEMS, self::LISTS],
+            array_map(fn (array $p) => $p['tableName'] ?? null, $payloads),
+            'each item, then the list'
+        );
+        foreach (array_slice($payloads, 0, 2) as $payload) {
+            $data = $payload['tableData'] ?? [];
+            $this->assertAppliable(self::ITEMS, $data, ['id', 'position', 'deleted_at'], 'removed item');
+            $this->assertNotNull($data['deleted_at']);
+        }
+        $this->assertEqualsCanonicalizing(array_values($this->ids), array_column(array_column(array_slice($payloads, 0, 2), 'tableData'), 'id'));
+        $this->assertAppliable(self::LISTS, $payloads[2]['tableData'] ?? [], ['id', 'deleted_at'], 'removed list');
+        $this->assertNotNull($payloads[2]['tableData']['deleted_at']);
+    }
+
+    /**
+     * A list made on node A and exchanged; cloned on node B; the source then
+     * removed on node A. The shared sequence replayed on both nodes through
+     * the real datastream:new-block applies and both nodes answer the same
+     * lists.
+     */
+    #[Test]
+    public function clone_and_list_removal_replayed_on_both_nodes_give_the_same_lists(): void
+    {
+        $this->chain->reset();
+        $nodes = new TwoNodes($this->chain);
+
+        $sourceId = $nodes->onNode('a', function () {
+            $response = $this->postJson($this->api('/lists'), ['name' => 'Packing', 'items' => [
+                ['name' => 'Socks'], ['name' => 'Tent'], ['name' => 'Torch'],
+            ]]);
+            $response->assertStatus(201);
+
+            return (string) $response->json('id');
+        });
+        $nodes->replayOnBoth();
+        Carbon::setTestNow(Carbon::now()->addSeconds(5));
+
+        $cloneId = $nodes->onNode('b', function () use ($sourceId) {
+            $response = $this->postJson($this->api("/lists/{$sourceId}/clone"));
+            $response->assertStatus(201);
+
+            return (string) $response->json('id');
+        });
+        Carbon::setTestNow(Carbon::now()->addSeconds(5));
+        $nodes->onNode('a', fn () => $this->deleteJson($this->api("/lists/{$sourceId}"))->assertStatus(204));
+
+        foreach ($this->chain->published as $entry) {
+            $table = $entry['entry']['tableName'] ?? '';
+            $this->assertAppliable($table, $entry['entry']['tableData'] ?? [], ['id'], "payload for {$table}");
+        }
+
+        $nodes->replayOnBoth();
+
+        $read = fn (string $node) => $nodes->onNode($node, function () {
+            $response = $this->getJson($this->api('/lists'));
+            $response->assertOk();
+
+            return array_map(fn (array $l) => [
+                $l['id'],
+                $l['name'],
+                array_map(fn (array $i) => [$i['id'], $i['name'], $i['position']], $l['items']),
+            ], $response->json());
+        });
+        $onA = $read('a');
+        $onB = $read('b');
+
+        $this->assertSame([$cloneId], array_column($onA, 0), 'premise: only the clone is left');
+        $this->assertSame(['Socks', 'Tent', 'Torch'], array_column($onA[0][2], 1), 'premise: the clone holds the items in order');
+        $this->assertSame($onA, $onB, 'node A and node B show the same lists, items, positions and order');
+        foreach ([TwoNodes::A, TwoNodes::B] as $connection) {
+            $this->assertSame(
+                0,
+                DB::connection($connection)->table(self::ITEMS)->where('item_list_id', $sourceId)->whereNull('deleted_at')->count(),
+                "{$connection}: every source item's removal arrived"
+            );
+        }
     }
 }

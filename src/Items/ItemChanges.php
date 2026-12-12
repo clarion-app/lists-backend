@@ -73,6 +73,23 @@ final class ItemChanges
         });
     }
 
+    /**
+     * Remove a list: each live item soft-deleted through the model, in list
+     * order (so each removal is published), then the list itself. Items
+     * removed earlier are left as they are.
+     *
+     * @throws ListNotFound
+     */
+    public function removeList(string $listId): void
+    {
+        $this->lock->write($listId, function (ItemList $list) {
+            foreach (ItemOrder::sort($this->liveItems($list)) as $item) {
+                $item->delete();
+            }
+            $list->delete();
+        });
+    }
+
     /** @return iterable<Item> */
     private function liveItems(ItemList $list): iterable
     {
