@@ -2,7 +2,7 @@
 
 This package provides an API to create and manage lists (TODO lists, grocery lists, etc). Lists and their items are shared between a person's nodes through the MultiChain bridge.
 
-Each item is a lasting thing: it keeps its id from the moment it is added until it is removed, and it has a place in its list. No change to one item recreates any other item or changes the order of the others.
+Each item is a lasting thing: it keeps its id from the moment it is added until it is removed, and it has a place in its list. No change to one item recreates any other item or changes the order of the others. An item can be checked off as done (with the time it was done) and unchecked again, and a whole list can be unchecked at once.
 
 ## Installation
 
@@ -34,8 +34,15 @@ Every route is behind `auth:api` (`401` without a signed-in user). Paths are rel
 | `PATCH lists/{list_id}/items/{item_id}` | Rename one item: `{"name": "…"}`; it keeps its id and place | `200` item, `400`, `404` |
 | `DELETE lists/{list_id}/items/{item_id}` | Remove one item | `204`, `404` |
 | `POST lists/{list_id}/items/{item_id}/move` | Move one item to another place in its list (see below) | `200` list, `400`, `404` |
+| `POST lists/{list_id}/items/{item_id}/check` | Check one item off as done (see below) | `200` list, `404`, `503` |
+| `POST lists/{list_id}/items/{item_id}/uncheck` | Uncheck one item | `200` list, `404`, `503` |
+| `POST lists/{list_id}/uncheck-all` | Uncheck every checked item of the list, all together or not at all | `200` list, `404`, `503` |
 
-Each item is answered with `id`, `item_list_id`, `name`, `position` (may be `null`), `created_at`, `updated_at` and `deleted_at`. A list's `items` array is always in the list's order; read the order from the array, not from `position`.
+Each item is answered with `id`, `item_list_id`, `name`, `position` (may be `null`), `created_at`, `updated_at`, `deleted_at`, `done` (`true` when the item is checked off) and `done_at` (when it was checked off, ISO 8601 UTC such as `"2026-12-12T10:00:00Z"`, or `null` when it is not done). This holds in every answer that gives items, including the single item answered by an add or a rename. A list's `items` array is always in the list's order; read the order from the array, not from `position`.
+
+Every answer that gives a list (`GET lists` for each list, `GET lists/{id}`, create, whole-list save, clone, move, check, uncheck, Uncheck all) also gives `progress`: `{"done": <checked items>, "total": <items>}`, for example `{"done": 3, "total": 8}`, and `{"done": 0, "total": 0}` for an empty list. Removed items are never counted. It is counted from the items the answer already holds, so it costs no query: `GET lists` is two queries however many lists there are.
+
+A stored completion time that cannot be read (not `Y-m-d H:i:s`) is answered as `done: true` with `done_at: null`.
 
 ### Saving a list whole
 
@@ -79,6 +86,38 @@ Where the item goes:
 
 The assistant is offered the move as "Move one item to another place in a list." with the three body fields (`to`, `before`, `after`). It is a `POST`, so the assistant does not ask for a confirmation.
 
+### Checking items off
+
+- `POST lists/{list_id}/items/{item_id}/check` marks one item as done at this node's current time (UTC, to the second). `…/uncheck` marks it not done and clears the time. `POST lists/{list_id}/uncheck-all` unchecks every item of the list that is checked when the request runs.
+- No body or query string is read: there is nothing to send, and a completion time sent by the caller is ignored (the node's own clock is used).
+- Each answers `200` with the whole list (items in order, each with `done` and `done_at`, and the list's `progress`), also when nothing changed.
+- Checking an item that is already done, or unchecking one that is not, changes nothing: the time is kept, nothing is written or published. Uncheck all on a list with nothing checked changes nothing.
+- A check or uncheck changes only that item's done state and time: its name, its place and every other item stay as they are. Uncheck all changes only the done state of the items it unchecks; names, order and other lists stay as they are.
+- Renaming, moving (including re-placing nearby items), adding, removing and saving a list whole never change any kept item's done state or time. New items (added singly, in a list created with items, as new entries of a whole-list save) are unchecked; `done`/`done_at` sent in a whole-list save's entries (an answer sent back as is) are ignored. A clone has every item unchecked; the original keeps its check marks.
+- Items that existed before this version read as unchecked, with no time, and keep their id, name and place.
+
+Refusals and failures (all three routes):
+
+| Case | Answer |
+|---|---|
+| list absent or removed | `404 {"message": "No list with this id."}` |
+| item absent, removed or of another list (check, uncheck) | `404 {"message": "No item with this id in this list."}` |
+| the change could not be written or shared with the other nodes (for example the node's `multichaind` is not reachable, or a database error) | `503 {"message": "The change could not be saved. Nothing was changed."}` |
+
+The list's `404` comes before the item's. A refusal writes and publishes nothing. The cause of a `503` (which names the chain service's host and port) is reported to the log once and never answered.
+
+**Uncheck all is all together or not at all.** Under the list lock it first writes every checked row without publishing anything, so a database failure publishes nothing. It then publishes one payload per item (the same `id`, `done_at`, `updated_at` an uncheck publishes), in list order. If publishing item *k* fails, it publishes an undo payload (the item's original `done_at` and `updated_at`) for items *k*, *k−1*, …, 1, the *k*-th too because a publish that timed out may have been accepted, rolls the rows back and answers `503`. Every node replaying the chain then ends with the original rows. The exceptions, accepted for now:
+
+- If the process dies (killed, out of memory, power, or a web server, proxy or worker giving up on the request), or the chain service becomes unreachable, during the publish phase (the undo phase included), some items may stay unchecked and the others checked. Every node then shows the same items unchecked. Closing this would need the bridge to publish many rows as one, which it cannot.
+- An undo is itself a change in chain order: if another node unchecked or checked one of those items while apart and its change falls between that item's uncheck and its undo in the chain, the undo wins on both nodes.
+- A single check or uncheck publishes no undo. If its publish times out (the chain service hung rather than stopped) but the service did accept it, the answer is `503` and the row is rolled back here, yet the change takes effect on every node, this one included, when the chain is replayed. Every other write of this package (add, rename, move) behaves the same.
+
+**Cost and time.** Each published item costs the bridge one registry `SELECT`, one `liststreams` RPC and one `publish` RPC. Uncheck all of 500 checked items is therefore 500 `UPDATE`s, 500 registry `SELECT`s and 1000 RPCs, all under the list lock, with no per-item read of the items table. With a hung (not stopped) `multichaind` each RPC waits for the client's 30 s timeout: the failing item takes about 60 s and each undo about as long, so *k* undos take about *k* × 60 s inside the request, and a server or proxy time limit is likely to end it mid-undo (the first exception above). No time budget is set for the undo phase.
+
+**Across nodes.** The done state and its time are settled apart from the name and the place: a check and a rename or move of the same item made on two nodes while apart all take effect. When the same item's done state is changed on two nodes while apart, the change recorded later in the chain wins on every node, with its time (none for an uncheck); the node clocks decide nothing and only label the change, so a check recorded later can show an earlier time than the one it replaced. Uncheck all counts as an uncheck of each item it unchecked, at the moment it was done: a check of one of them made elsewhere wins if it is recorded later. Items added on another node while apart are unchecked anyway. A check never brings back an item removed on any node.
+
+The assistant is offered the three operations as "Check off one item of a list as done.", "Uncheck one item of a list." and "Uncheck every item of a list at once.". They are `POST`s, so the assistant does not ask for a confirmation.
+
 ### Order
 
 Items are ordered by position, then by id (byte order). Items created before positions existed have no stored position; they take their place from their creation time (read as UTC), so they appear in the order they were created, with items created in the same second ordered by id. Every node computes the same order from the data it already shares, and reading a list writes nothing. A single add always goes after the list's last item; items added on two nodes while they are apart take their places by the time each was added. A person can put an item anywhere in its list with the move route below; adds still go last, renames keep the place, and a clone copies the arranged order.
@@ -108,12 +147,16 @@ Every write goes through the model, and the bridge publishes the row as the mode
 
 | Write | Columns published |
 |---|---|
-| add, list created with items, new entry of a whole-list save, clone | the whole row |
-| removal, list removal | the whole row, with `deleted_at` |
+| add, list created with items, new entry of a whole-list save, clone | the attributes created, with no `done_at` (a peer inserts `NULL`: unchecked) |
+| removal, list removal | the whole row, with `deleted_at` and `done_at` |
+| check, uncheck, each item of Uncheck all | exactly `id`, `done_at`, `updated_at` |
+| Uncheck all undo after a failure | exactly `id`, `done_at`, `updated_at`, with the original values |
 | move, re-placing by a move, whole-list save that only changes an item's place | exactly `id`, `position`, `updated_at` |
-| rename, whole-list save that only changes an item's name | every column except `position` |
-| whole-list save that changes an item's name and place | the whole row |
+| rename, whole-list save that only changes an item's name | every column except `position` and `done_at` |
+| whole-list save that changes an item's name and place | every column except `done_at` |
 | a write that changes nothing | nothing |
+
+`done_at` is published as the stored UTC literal (`Y-m-d H:i:s`) or `null`. The done state never changes together with anything else in one write.
 
 What that means when two nodes change the same list while apart (each column ends with the value of the last write, in the shared order of changes, that carries it):
 
@@ -126,8 +169,8 @@ What that means when two nodes change the same list while apart (each column end
 Known limits, all in the bridge's own commands or in nodes not yet upgraded:
 
 - `datastream:sync` restores a missing row from its latest published value only; when that is a move (`id`, `position`, `updated_at`), the restore fails on MariaDB (`name` and `item_list_id` have no default). A row whose latest value is a rename is restored without its place.
-- A peer that has no row with that id cannot apply a move or a rename of it (same reason); a node that replays the stream from the start always has the row first.
-- `datastream:record` compares a row with its latest published value only, so after a move it no longer notices a `name` or `deleted_at` changed behind the model's back.
+- A peer that has no row with that id cannot apply a move, a rename, a check or an uncheck of it (same reason); a node that replays the stream from the start always has the row first. `datastream:sync` likewise cannot restore a row whose latest published value is a check or an uncheck.
+- `datastream:record` compares a row with its latest published value only, so after a move, a check or an uncheck it no longer notices a `name` or `deleted_at` changed behind the model's back.
 
 ## Upgrading to item positions
 
@@ -144,6 +187,15 @@ This version adds a nullable `position` column to `clarion_app_lists_items` (mig
 1. **No migration.** This version uses the `position` column added by the previous version. If any node does not have it yet, run `php artisan migrate` on **every** node before upgrading this package on any node (see "Upgrading to item positions").
 2. Upgrade this package and `@clarion-app/lists-frontend` on every node, in any order, **promptly**. A node still on the previous version shows moves made elsewhere but cannot make moves, and its renames and whole-list saves still publish the whole row, so a rename or save made there can put an item moved elsewhere back in its old place.
 3. Run `php artisan llm-client:reindex` on each node so the assistant finds "Move one item to another place in a list.".
+4. No `queue:restart` is needed (the package has no jobs).
+
+## Upgrading to check marks
+
+This version adds a nullable `done_at` column to `clarion_app_lists_items` (migration `2026_12_13_000000_add_done_at_to_lists_items_table`: `ADD COLUMN done_at DATETIME NULL` after `position`, no default, no data step, so it is instant on MariaDB and no row is rewritten). Every existing item reads as unchecked.
+
+1. **Migrate every node first**: `php artisan migrate` on each node, in any order. Only then upgrade this package (and `@clarion-app/lists-frontend`) on any node. An upgraded node publishes `done_at` in check payloads and removals, which a node without the column cannot apply (it drops the rest of that block).
+2. **Then upgrade every node promptly.** A node still on the previous version shows no check marks and cannot make them, and its renames and whole-list saves still publish `done_at` as that node holds it, so a rename or save made there can clear a check mark made elsewhere (or bring back one cleared elsewhere). Its moves publish only the place and are harmless.
+3. Rebuild the frontend, and run `php artisan llm-client:reindex` on each node so the assistant finds the three new operations.
 4. No `queue:restart` is needed (the package has no jobs).
 
 ## Development
