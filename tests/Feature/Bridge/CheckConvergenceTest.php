@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Bridge;
 
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -148,6 +149,46 @@ class CheckConvergenceTest extends TestCase
         $this->onNodeAtItsTime($node, fn () => $this->deleteJson(
             $this->api("/lists/{$this->listId}/items/{$this->ids[$name]}")
         )->assertStatus(204));
+    }
+
+    /** Uncheck all on $node through the route; its own answer shows nothing done. */
+    private function uncheckAll(string $node): void
+    {
+        $this->onNodeAtItsTime($node, function () use ($node) {
+            $response = $this->postJson($this->api("/lists/{$this->listId}/uncheck-all"));
+            $response->assertStatus(200);
+            $this->assertSame(0, $response->json('progress.done'), "Uncheck all on node {$node} answers nothing done");
+        });
+    }
+
+    /**
+     * Uncheck all on $node with the chain service failing for its second
+     * checked item: the answer is the fixed 503. Returns the index in the
+     * shared sequence of the first payload it published.
+     */
+    private function uncheckAllFailingAtTheSecondItem(string $node): int
+    {
+        $from = count($this->nodes->chain->published);
+        // The reported failure is kept out of the log.
+        $this->app->make(ExceptionHandler::class)->reportable(fn (\Throwable $e) => false);
+        $this->nodes->chain->failPublishFrom(2);
+
+        $this->onNodeAtItsTime($node, function () use ($node) {
+            $response = $this->postJson($this->api("/lists/{$this->listId}/uncheck-all"));
+            $this->assertSame(503, $response->getStatusCode(), "Uncheck all on node {$node} fails");
+        });
+
+        return $from;
+    }
+
+    /** Add an item named $name on $node; it is known by that name from then on. */
+    private function add(string $node, string $name): void
+    {
+        $this->onNodeAtItsTime($node, function () use ($name) {
+            $response = $this->postJson($this->api("/lists/{$this->listId}/items"), ['name' => $name]);
+            $response->assertStatus(201);
+            $this->ids[$name] = (string) $response->json('id');
+        });
     }
 
     private static function itemIn(array $list, string $itemId): array
@@ -443,5 +484,203 @@ class CheckConvergenceTest extends TestCase
             'Butter' => ['Butter', null],
         ], 'removal on B, then check on A');
         $this->assertRemovedOnBoth('Eggs', 'removal on B, then check on A');
+    }
+
+    // ---------------------------------------------------------------
+    // (4) checks and Uncheck all on A, a check of the same item on B
+    // ---------------------------------------------------------------
+
+    #[Test]
+    public function a_check_on_b_later_in_the_chain_than_uncheck_all_on_a_leaves_that_item_checked_with_bs_time(): void
+    {
+        $this->check('a', 'Milk');
+        $this->check('a', 'Bread');
+        $this->uncheckAll('a');
+        $bTime = $this->check('b', 'Milk');
+
+        $this->assertBothShow([
+            'Milk'   => ['Milk', $bTime],
+            'Eggs'   => ['Eggs', null],
+            'Bread'  => ['Bread', null],
+            'Butter' => ['Butter', null],
+        ], 'Milk and Bread checked on A, Uncheck all on A, then Milk checked on B');
+    }
+
+    #[Test]
+    public function a_check_on_b_earlier_in_the_chain_than_the_checks_and_uncheck_all_on_a_leaves_everything_unchecked(): void
+    {
+        $this->check('b', 'Milk');
+        $this->check('a', 'Milk');
+        $this->check('a', 'Bread');
+        $this->uncheckAll('a');
+
+        $this->assertBothShow([
+            'Milk'   => ['Milk', null],
+            'Eggs'   => ['Eggs', null],
+            'Bread'  => ['Bread', null],
+            'Butter' => ['Butter', null],
+        ], 'Milk checked on B, then Milk and Bread checked on A and Uncheck all on A');
+    }
+
+    #[Test]
+    public function a_check_on_b_between_the_checks_and_uncheck_all_on_a_leaves_everything_unchecked(): void
+    {
+        $this->check('a', 'Milk');
+        $this->check('a', 'Bread');
+        $this->check('b', 'Milk');
+        $this->uncheckAll('a');
+
+        $this->assertBothShow([
+            'Milk'   => ['Milk', null],
+            'Eggs'   => ['Eggs', null],
+            'Bread'  => ['Bread', null],
+            'Butter' => ['Butter', null],
+        ], 'Milk and Bread checked on A, Milk checked on B, then Uncheck all on A');
+    }
+
+    // ---------------------------------------------------------------
+    // (7) items added on A, Uncheck all on B
+    // ---------------------------------------------------------------
+
+    /** Eggs and Bread checked on B before the nodes part, replayed on both. */
+    private function eggsAndBreadCheckedOnBBeforeParting(): void
+    {
+        $this->check('b', 'Eggs');
+        $this->check('b', 'Bread');
+        $this->nodes->replayOnBoth();
+        $this->assertNotNull(DB::connection(TwoNodes::A)->table(self::ITEMS)->where('id', $this->ids['Bread'])->value('done_at'), 'premise: A holds the checks');
+    }
+
+    #[Test]
+    public function items_added_on_a_before_uncheck_all_on_b_stay_and_are_unchecked_and_bs_items_are_unchecked(): void
+    {
+        $this->eggsAndBreadCheckedOnBBeforeParting();
+
+        $this->add('a', 'Cheese');
+        $this->add('a', 'Jam');
+        $this->uncheckAll('b');
+
+        $this->assertBothShow([
+            'Milk'   => ['Milk', null],
+            'Eggs'   => ['Eggs', null],
+            'Bread'  => ['Bread', null],
+            'Butter' => ['Butter', null],
+            'Cheese' => ['Cheese', null],
+            'Jam'    => ['Jam', null],
+        ], 'items added on A, then Uncheck all on B');
+    }
+
+    #[Test]
+    public function items_added_on_a_after_uncheck_all_on_b_stay_and_are_unchecked_and_bs_items_are_unchecked(): void
+    {
+        $this->eggsAndBreadCheckedOnBBeforeParting();
+
+        $this->uncheckAll('b');
+        $this->add('a', 'Cheese');
+        $this->add('a', 'Jam');
+
+        $this->assertBothShow([
+            'Milk'   => ['Milk', null],
+            'Eggs'   => ['Eggs', null],
+            'Bread'  => ['Bread', null],
+            'Butter' => ['Butter', null],
+            'Cheese' => ['Cheese', null],
+            'Jam'    => ['Jam', null],
+        ], 'Uncheck all on B, then items added on A');
+    }
+
+    // ---------------------------------------------------------------
+    // Uncheck all on A failing at its second item
+    // ---------------------------------------------------------------
+
+    /**
+     * Milk, Eggs and Bread checked on A before the nodes part, replayed on
+     * both. Returns name => stored completion time.
+     *
+     * @return array<string, string>
+     */
+    private function checkedOnABeforeParting(array $names): array
+    {
+        $times = [];
+        foreach ($names as $name) {
+            $times[$name] = $this->check('a', $name);
+        }
+        $this->nodes->replayOnBoth();
+
+        return $times;
+    }
+
+    #[Test]
+    public function a_failed_uncheck_all_on_a_followed_by_a_check_on_b_clears_nothing_on_either_node(): void
+    {
+        $times = $this->checkedOnABeforeParting(['Milk', 'Eggs', 'Bread']);
+
+        $this->uncheckAllFailingAtTheSecondItem('a');
+        $butter = $this->check('b', 'Butter');
+
+        $this->assertBothShow([
+            'Milk'   => ['Milk', $times['Milk']],
+            'Eggs'   => ['Eggs', $times['Eggs']],
+            'Bread'  => ['Bread', $times['Bread']],
+            'Butter' => ['Butter', $butter],
+        ], 'failed Uncheck all on A, then Butter checked on B');
+    }
+
+    #[Test]
+    public function a_check_on_b_followed_by_a_failed_uncheck_all_on_a_clears_nothing_on_either_node(): void
+    {
+        $times = $this->checkedOnABeforeParting(['Milk', 'Eggs', 'Bread']);
+
+        $butter = $this->check('b', 'Butter');
+        $this->uncheckAllFailingAtTheSecondItem('a');
+
+        $this->assertBothShow([
+            'Milk'   => ['Milk', $times['Milk']],
+            'Eggs'   => ['Eggs', $times['Eggs']],
+            'Bread'  => ['Bread', $times['Bread']],
+            'Butter' => ['Butter', $butter],
+        ], 'Butter checked on B, then failed Uncheck all on A');
+    }
+
+    /**
+     * Accepted consequence, documented as a case: an undo is itself a change
+     * in chain order. Milk is checked on both nodes before they part. Apart,
+     * A's Uncheck all fails at its second item (the chain gets: uncheck
+     * Milk, undo Eggs, undo Milk) and B unchecks Milk. With B's payload
+     * placed between A's uncheck of Milk and A's undo of it, the undo wins:
+     * Milk is checked with its original time on both nodes, and B's uncheck
+     * is lost on both alike.
+     */
+    #[Test]
+    public function accepted_consequence_an_undo_overrides_a_change_made_elsewhere_that_falls_between_the_uncheck_and_its_undo(): void
+    {
+        $times = $this->checkedOnABeforeParting(['Milk', 'Eggs']);
+
+        $this->uncheck('b', 'Milk');
+        $bIndex = count($this->nodes->chain->published) - 1;
+        $from = $this->uncheckAllFailingAtTheSecondItem('a');
+
+        // The chain as reconciled: A's uncheck of Milk, B's uncheck of Milk,
+        // then A's undos of Eggs and Milk.
+        $sequence = $this->nodes->chain->published;
+        $bEntry = $sequence[$bIndex];
+        $this->assertSame('b', $bEntry['node'], 'premise: the entry moved is B\'s');
+        unset($sequence[$bIndex]);
+        $sequence = array_values($sequence);
+        $from--;
+        $this->assertSame(
+            [$this->ids['Milk'], $this->ids['Eggs'], $this->ids['Milk']],
+            array_map(fn (array $p) => $p['entry']['tableData']['id'] ?? null, array_slice($sequence, $from)),
+            'premise: A published the uncheck of Milk, then the undos of Eggs and Milk'
+        );
+        array_splice($sequence, $from + 1, 0, [$bEntry]);
+        $this->nodes->chain->published = $sequence;
+
+        $this->assertBothShow([
+            'Milk'   => ['Milk', $times['Milk']],
+            'Eggs'   => ['Eggs', $times['Eggs']],
+            'Bread'  => ['Bread', null],
+            'Butter' => ['Butter', null],
+        ], 'A\'s uncheck of Milk, B\'s uncheck of Milk, A\'s undos');
     }
 }

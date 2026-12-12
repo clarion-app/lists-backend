@@ -509,6 +509,74 @@ class PayloadTest extends TestCase
     }
 
     #[Test]
+    public function uncheck_all_publishes_exactly_id_done_at_and_updated_at_for_each_checked_item(): void
+    {
+        foreach (['Milk', 'Eggs'] as $name) {
+            $this->postJson($this->api("/lists/{$this->listId}/items/{$this->ids[$name]}/check"))->assertOk();
+        }
+        Carbon::setTestNow(Carbon::now()->addSeconds(5));
+        $this->chain->reset();
+
+        $this->postJson($this->api("/lists/{$this->listId}/uncheck-all"))->assertOk();
+
+        $payloads = $this->chain->payloads();
+        $this->assertCount(2, $payloads, 'uncheck all: one payload per checked item');
+        $this->assertSame([], $this->chain->payloadsForTable(self::LISTS), 'uncheck all: the list row is not published');
+        foreach (['Milk', 'Eggs'] as $i => $name) {
+            $this->assertSame(self::ITEMS, $payloads[$i]['tableName'] ?? null, "uncheck all, {$name}: an item row");
+            $data = $payloads[$i]['tableData'] ?? [];
+            $this->assertAppliable(self::ITEMS, $data, self::DONE_ONLY, "uncheck all, {$name}");
+            $this->assertExactKeys(self::DONE_ONLY, $data, "uncheck all, {$name}");
+            $this->assertSame($this->ids[$name], $data['id'], "uncheck all, {$name}: the item's row, in list order");
+            $this->assertNull($data['done_at'], "uncheck all, {$name}: done_at cleared");
+            $this->assertSame(
+                DB::table(self::ITEMS)->where('id', $this->ids[$name])->value('updated_at'),
+                $data['updated_at'],
+                "uncheck all, {$name}: the stored updated_at"
+            );
+        }
+    }
+
+    /**
+     * When Uncheck all cannot publish its second item, the first item's
+     * uncheck is followed by an undo of each item up to the failed one,
+     * newest first, each with exactly the keys of a done-only payload and
+     * the item's original values.
+     */
+    #[Test]
+    public function an_uncheck_all_undo_carries_exactly_id_done_at_and_updated_at_with_the_original_values(): void
+    {
+        $this->postJson($this->api("/lists/{$this->listId}/items/{$this->ids['Milk']}/check"))->assertOk();
+        Carbon::setTestNow(Carbon::now()->addSeconds(5));
+        $this->postJson($this->api("/lists/{$this->listId}/items/{$this->ids['Eggs']}/check"))->assertOk();
+        $original = [];
+        foreach (['Milk', 'Eggs'] as $name) {
+            $original[$name] = (array) DB::table(self::ITEMS)->where('id', $this->ids[$name])->first();
+            $this->assertNotNull($original[$name]['done_at'], "premise: {$name} is checked");
+        }
+        Carbon::setTestNow(Carbon::now()->addSeconds(5));
+        $this->chain->reset();
+        $this->app->make(\Illuminate\Contracts\Debug\ExceptionHandler::class)->reportable(fn (\Throwable $e) => false);
+        $this->chain->failPublishFrom(2);
+
+        $this->postJson($this->api("/lists/{$this->listId}/uncheck-all"))->assertStatus(503);
+
+        $payloads = $this->chain->payloads();
+        $this->assertSame(
+            [$this->ids['Milk'], $this->ids['Eggs'], $this->ids['Milk']],
+            array_map(fn (array $p) => $p['tableData']['id'] ?? null, $payloads),
+            'the uncheck of Milk, then the undos of Eggs and Milk'
+        );
+        foreach ([1 => 'Eggs', 2 => 'Milk'] as $i => $name) {
+            $data = $payloads[$i]['tableData'];
+            $this->assertAppliable(self::ITEMS, $data, self::DONE_ONLY, "undo of {$name}");
+            $this->assertExactKeys(self::DONE_ONLY, $data, "undo of {$name}");
+            $this->assertSame($original[$name]['done_at'], $data['done_at'], "undo of {$name}: the original done_at");
+            $this->assertSame($original[$name]['updated_at'], $data['updated_at'], "undo of {$name}: the original updated_at");
+        }
+    }
+
+    #[Test]
     public function an_identical_repeated_save_publishes_nothing(): void
     {
         [$listId, $ids] = $this->fourItemList();

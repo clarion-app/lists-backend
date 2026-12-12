@@ -47,6 +47,31 @@ final class CheckMarks
         $this->mark($listId, $itemId, false);
     }
 
+    /**
+     * Mark every done item of the list as not done.
+     *
+     * @throws ListNotFound
+     * @throws CheckMarksNotSaved
+     */
+    public function uncheckAll(string $listId): void
+    {
+        $this->guarded(function () use ($listId) {
+            $this->lock->write($listId, function (ItemList $list) {
+                $items = ItemOrder::sort(
+                    Item::query()
+                        ->where('item_list_id', $list->getKey())
+                        ->whereNotNull('done_at')
+                        ->get()
+                );
+                if ($items === []) {
+                    return;
+                }
+
+                $this->writer->clearDone(array_values($items));
+            });
+        });
+    }
+
     private function mark(string $listId, string $itemId, bool $done): void
     {
         $this->guarded(function () use ($listId, $itemId, $done) {

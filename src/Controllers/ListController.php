@@ -319,7 +319,20 @@ class ListController extends Controller
      */
     public function uncheckAll($list_id)
     {
-        return response()->json(null, 501);
+        $list = ItemList::query()->whereKey((string) $list_id)->first();
+        if ($list === null) {
+            return ListResponses::listNotFound();
+        }
+
+        try {
+            $this->checkMarks->uncheckAll((string) $list_id);
+        } catch (ListNotFound) {
+            return ListResponses::listNotFound();
+        } catch (CheckMarksNotSaved) {
+            return ListResponses::notSaved();
+        }
+
+        return ListResponses::list($list);
     }
 
     /**

@@ -86,4 +86,89 @@ final class ItemWriter
             $item->setHidden($hidden);
         }
     }
+
+    /**
+     * Mark every given item as not done, all together or not at all.
+     *
+     * Runs inside the caller's transaction. Every row is written first,
+     * publishing nothing, so a database failure leaves nothing in the chain.
+     * Then each item publishes the same done-only payload an uncheck does, in
+     * the order given. If publishing item k fails, items k, k-1, ..., 1 each
+     * publish an undo payload carrying their original done_at and updated_at
+     * (the k-th too, since a publish that timed out may have been accepted),
+     * so that every node replaying the chain ends with the original rows. The
+     * first failure is reported once, each failed undo is reported, every
+     * undo is attempted, and CheckMarksNotSaved is thrown so the caller's
+     * transaction rolls back.
+     *
+     * @param list<Item> $items live items of one list, in list order, each done
+     *
+     * @throws CheckMarksNotSaved when a payload could not be published
+     * @throws \LogicException when called outside a transaction
+     */
+    public function clearDone(array $items): void
+    {
+        $items = array_values($items);
+        if ($items === []) {
+            return;
+        }
+
+        if ($items[0]->getConnection()->transactionLevel() < 1) {
+            throw new \LogicException('Clearing check marks must run inside a transaction.');
+        }
+
+        $updatedAt = $items[0]->getUpdatedAtColumn();
+
+        // 1. Write every row; nothing is published yet.
+        $originals = [];
+        foreach ($items as $i => $item) {
+            $originals[$i] = [
+                'done_at' => $item->getRawOriginal('done_at'),
+                $updatedAt => $item->getRawOriginal($updatedAt),
+            ];
+            $item->done_at = null;
+            $item->saveQuietly();
+        }
+
+        // 2. Publish each item's done-only payload, in order.
+        foreach ($items as $k => $item) {
+            try {
+                $this->publishDoneOnly($item);
+            } catch (\Throwable $first) {
+                report($first);
+
+                // 3. Undo k, k-1, ..., 1; attempt every undo.
+                for ($j = $k; $j >= 0; $j--) {
+                    $undo = $items[$j];
+                    $undo->setRawAttributes(array_merge($undo->getAttributes(), $originals[$j]));
+
+                    try {
+                        $this->publishDoneOnly($undo);
+                    } catch (\Throwable $e) {
+                        report($e);
+                    }
+                }
+
+                throw new CheckMarksNotSaved($first);
+            }
+        }
+    }
+
+    /**
+     * Publish the item's id, done_at and updated_at as they are on the
+     * instance, without writing anything.
+     */
+    private function publishDoneOnly(Item $item): void
+    {
+        $visible = $item->getVisible();
+        $hidden = $item->getHidden();
+
+        try {
+            $item->setVisible([$item->getKeyName(), 'done_at', $item->getUpdatedAtColumn()]);
+            Item::chainUpdate($item);
+        } finally {
+            $item->setVisible($visible);
+            $item->setHidden($hidden);
+        }
+    }
 }
