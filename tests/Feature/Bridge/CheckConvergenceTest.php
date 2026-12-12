@@ -683,4 +683,109 @@ class CheckConvergenceTest extends TestCase
             'Butter' => ['Butter', null],
         ], 'A\'s uncheck of Milk, B\'s uncheck of Milk, A\'s undos');
     }
+
+    // ---------------------------------------------------------------
+    // (8) a mix of scenarios: both nodes answer the same progress
+    // ---------------------------------------------------------------
+
+    /** The progress GET lists answers for the list on $node. */
+    private function progressInListsOn(string $node): ?array
+    {
+        $lists = $this->nodes->onNode($node, fn () => $this->getJson($this->api('/lists'))->assertOk()->json());
+        foreach ($lists as $list) {
+            if (($list['id'] ?? null) === $this->listId) {
+                return $list['progress'] ?? null;
+            }
+        }
+
+        return null;
+    }
+
+    #[Test]
+    public function after_a_mix_of_checks_uncheck_all_and_a_removal_both_nodes_answer_the_same_progress_everywhere(): void
+    {
+        // (1) Bread checked on A, Eggs on B.
+        $this->check('a', 'Bread');
+        $eggs = $this->check('b', 'Eggs');
+        // (4) Milk checked on A, then Uncheck all on A (Milk and Bread), then Milk checked on B.
+        $this->check('a', 'Milk');
+        $this->uncheckAll('a');
+        $milk = $this->check('b', 'Milk');
+        // (6) Butter checked on A, removed on B.
+        $this->check('a', 'Butter');
+        $this->remove('b', 'Butter');
+
+        $this->assertBothShow([
+            'Milk'  => ['Milk', $milk],
+            'Eggs'  => ['Eggs', $eggs],
+            'Bread' => ['Bread', null],
+        ], 'a mix of scenarios 1, 4 and 6');
+        $this->assertRemovedOnBoth('Butter', 'a mix of scenarios 1, 4 and 6');
+
+        $this->assertSame(['done' => 2, 'total' => 3], $this->progressInListsOn('a'), 'GET lists on node A: progress');
+        $this->assertSame(['done' => 2, 'total' => 3], $this->progressInListsOn('b'), 'GET lists on node B: progress');
+        foreach (['a', 'b'] as $node) {
+            $this->assertSame(
+                $this->shownOn($node)['progress'] ?? null,
+                $this->progressInListsOn($node),
+                "node {$node}: GET lists and GET lists/{id} answer the same progress"
+            );
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // rollout: a rename from a node still on the earlier version
+    // ---------------------------------------------------------------
+
+    /**
+     * Put into the chain the rename of $name to $newName as a node on the
+     * earlier version publishes it: the whole row but its position, done_at
+     * included as that node holds it (NULL: it never shows nor makes check
+     * marks).
+     */
+    private function earlierVersionRename(string $name, string $newName): void
+    {
+        $row = (array) DB::connection(TwoNodes::A)->table(self::ITEMS)->where('id', $this->ids[$name])->first();
+        unset($row['position']);
+        $row['name'] = $newName;
+        $row['done_at'] = null;
+        $row['updated_at'] = '2026-12-12 12:00:00';
+        $entry = ['tableName' => self::ITEMS, 'tableData' => $row];
+
+        $this->nodes->chain->published[] = [
+            'stream' => self::ITEM_STREAM,
+            'key'    => $this->ids[$name],
+            'entry'  => $entry,
+            'raw'    => json_encode($entry),
+            'node'   => 'earlier version',
+        ];
+    }
+
+    #[Test]
+    public function rollout_a_whole_row_rename_from_an_earlier_version_node_after_a_check_clears_it_on_both_nodes(): void
+    {
+        $this->check('a', 'Milk');
+        $this->earlierVersionRename('Milk', 'Whole milk');
+
+        $this->assertBothShow([
+            'Milk'   => ['Whole milk', null],
+            'Eggs'   => ['Eggs', null],
+            'Bread'  => ['Bread', null],
+            'Butter' => ['Butter', null],
+        ], 'check on A, then a rename from an earlier version node');
+    }
+
+    #[Test]
+    public function rollout_a_whole_row_rename_from_an_earlier_version_node_before_a_check_leaves_it_checked_on_both_nodes(): void
+    {
+        $this->earlierVersionRename('Milk', 'Whole milk');
+        $milk = $this->check('a', 'Milk');
+
+        $this->assertBothShow([
+            'Milk'   => ['Whole milk', $milk],
+            'Eggs'   => ['Eggs', null],
+            'Bread'  => ['Bread', null],
+            'Butter' => ['Butter', null],
+        ], 'a rename from an earlier version node, then check on A');
+    }
 }

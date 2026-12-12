@@ -235,4 +235,162 @@ class LargeListTest extends TestCase
 
         $this->assertSame($smallQueries, $bigQueries, 'the move runs as many queries in a 500-item list as in a 3-item list');
     }
+
+    // ---------------------------------------------------------------
+    // a check and Uncheck all in a 500-item list
+    // ---------------------------------------------------------------
+
+    /** The keys a done-only payload carries, sorted. */
+    private const DONE_ONLY = ['done_at', 'id', 'updated_at'];
+
+    /** @return int the number of SELECTs on the items table among $queries */
+    private static function itemSelects(array $queries): int
+    {
+        $count = 0;
+        foreach ($queries as $query) {
+            $sql = strtolower(ltrim($query['query']));
+            if (str_starts_with($sql, 'select') && str_contains($sql, self::ITEMS)) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /** @return int the number of SELECTs on the data stream registry among $queries */
+    private static function registrySelects(array $queries): int
+    {
+        $count = 0;
+        foreach ($queries as $query) {
+            $sql = strtolower(ltrim($query['query']));
+            if (str_starts_with($sql, 'select') && str_contains($sql, 'data_stream_registries')) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /** Send one POST to $path a second on, with the query log on; returns the response and the queries. */
+    private function postLogged(string $path): array
+    {
+        Carbon::setTestNow(Carbon::now()->addSeconds(1));
+        $this->chain->reset();
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $response = $this->postJson($this->api($path));
+
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        return [$response, $queries];
+    }
+
+    /**
+     * Check the last item of the list and check its whole effect. Returns
+     * the number of queries the request ran.
+     *
+     * @param list<string> $ids the list's item ids in order
+     */
+    private function checkLastAndCheck(string $listId, array $ids, string $context): int
+    {
+        $itemId = $ids[count($ids) - 1];
+        $before = $this->itemRows();
+
+        [$response, $queries] = $this->postLogged("/lists/{$listId}/items/{$itemId}/check");
+
+        $response->assertStatus(200);
+        $this->assertSame($ids, array_column($response->json('items'), 'id'), "{$context}: the answer is the list in its order");
+        $this->assertSame(['done' => 1, 'total' => count($ids)], $response->json('progress'), "{$context}: progress");
+
+        $after = $this->itemRows();
+        $changed = array_keys(array_filter($after, fn (array $row, string $id) => $row !== ($before[$id] ?? null), ARRAY_FILTER_USE_BOTH));
+        $this->assertSame([$itemId], $changed, "{$context}: exactly the checked item's row changed");
+        $this->assertSame(Carbon::now()->utc()->format('Y-m-d H:i:s'), $after[$itemId]['done_at'], "{$context}: the completion time stored");
+
+        $this->assertCount(1, $this->chain->published, "{$context}: exactly one payload");
+        $keys = array_keys($this->chain->published[0]['entry']['tableData']);
+        sort($keys);
+        $this->assertSame(self::DONE_ONLY, $keys, "{$context}: the payload carries exactly id, done_at, updated_at");
+        $this->assertSame($itemId, $this->chain->published[0]['entry']['tableData']['id'], "{$context}: the payload is the checked item's");
+
+        return count($queries);
+    }
+
+    #[Test]
+    public function a_check_in_a_500_item_list_writes_one_row_with_as_many_queries_as_in_a_3_item_list(): void
+    {
+        [$smallId, $small] = $this->makeList(3, 'Small');
+        [$bigId, $big] = $this->makeList(self::SIZE, 'Big');
+
+        $smallQueries = $this->checkLastAndCheck($smallId, $small, '3 items');
+        $bigQueries = $this->checkLastAndCheck($bigId, $big, '500 items');
+
+        $this->assertSame($smallQueries, $bigQueries, 'the check runs as many queries in a 500-item list as in a 3-item list');
+    }
+
+    /**
+     * Every item of the list checked, as a check on any node leaves it:
+     * each with its own stored completion time.
+     */
+    private function checkEveryItem(string $listId, array $ids): void
+    {
+        $start = Carbon::parse('2026-12-11 08:00:00', 'UTC');
+        foreach ($ids as $i => $id) {
+            DB::table(self::ITEMS)->where('id', $id)->update(['done_at' => $start->copy()->addSeconds($i)->format('Y-m-d H:i:s')]);
+        }
+        $this->assertSame(count($ids), DB::table(self::ITEMS)->where('item_list_id', $listId)->whereNotNull('done_at')->count(), 'premise: every item is checked');
+    }
+
+    /**
+     * Uncheck all on a list with every item checked, and check its whole
+     * effect. Returns the queries the request ran.
+     *
+     * @param list<string> $ids the list's item ids in order
+     */
+    private function uncheckAllAndCheck(string $listId, array $ids, string $context): array
+    {
+        [$response, $queries] = $this->postLogged("/lists/{$listId}/uncheck-all");
+
+        $response->assertStatus(200);
+        $this->assertSame($ids, array_column($response->json('items'), 'id'), "{$context}: the answer is the list in its order");
+        $this->assertSame(['done' => 0, 'total' => count($ids)], $response->json('progress'), "{$context}: progress");
+        $this->assertSame([], array_values(array_filter(array_column($response->json('items'), 'done'))), "{$context}: no item is answered done");
+        $this->assertSame(0, DB::table(self::ITEMS)->where('item_list_id', $listId)->whereNotNull('done_at')->count(), "{$context}: no row is left checked");
+
+        $published = $this->chain->published;
+        $this->assertCount(count($ids), $published, "{$context}: one payload per checked item");
+        foreach ($published as $p) {
+            $keys = array_keys($p['entry']['tableData']);
+            sort($keys);
+            $this->assertSame(self::DONE_ONLY, $keys, "{$context}: every payload carries exactly id, done_at, updated_at");
+            $this->assertNull($p['entry']['tableData']['done_at'], "{$context}: every payload clears the completion time");
+        }
+        $this->assertSame($ids, array_map(fn (array $p) => $p['entry']['tableData']['id'], $published), "{$context}: the payloads come in list order");
+
+        $writes = self::itemWrites($queries);
+        $this->assertSame(['insert' => 0, 'update' => count($ids), 'delete' => 0], $writes, "{$context}: exactly one UPDATE per checked item, nothing else written");
+        $this->assertSame(count($ids), self::registrySelects($queries), "{$context}: one registry read per payload");
+
+        return $queries;
+    }
+
+    #[Test]
+    public function uncheck_all_of_500_checked_items_writes_each_row_once_and_reads_the_items_no_more_often_than_for_3(): void
+    {
+        [$smallId, $small] = $this->makeList(3, 'Small');
+        [$bigId, $big] = $this->makeList(self::SIZE, 'Big');
+        $this->checkEveryItem($smallId, $small);
+        $this->checkEveryItem($bigId, $big);
+
+        $smallQueries = $this->uncheckAllAndCheck($smallId, $small, '3 items');
+        $bigQueries = $this->uncheckAllAndCheck($bigId, $big, '500 items');
+
+        $this->assertSame(
+            self::itemSelects($smallQueries),
+            self::itemSelects($bigQueries),
+            'Uncheck all reads the items table as often for 500 items as for 3: no read per item'
+        );
+    }
 }

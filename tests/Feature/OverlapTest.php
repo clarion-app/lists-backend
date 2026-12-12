@@ -303,4 +303,208 @@ class OverlapTest extends TestCase
         $this->move($listId, $bread, ['after' => $butter], [$butter, $bread, $milk, $eggs], 'Bread after Butter');
         $this->move($listId, $milk, ['before' => $butter], [$milk, $butter, $bread, $eggs], 'Milk before Butter');
     }
+
+    // ---------------------------------------------------------------
+    // a check mark change and another change, one after the other
+    // ---------------------------------------------------------------
+
+    /** Check $itemId through the route a second on; returns the stored literal. */
+    private function checkItem(string $listId, string $itemId): string
+    {
+        Carbon::setTestNow(Carbon::now()->addSeconds(1));
+        $this->postJson($this->api("/lists/{$listId}/items/{$itemId}/check"))->assertOk();
+
+        return Carbon::now()->utc()->format('Y-m-d H:i:s');
+    }
+
+    private function uncheckAll(string $listId): void
+    {
+        Carbon::setTestNow(Carbon::now()->addSeconds(1));
+        $this->postJson($this->api("/lists/{$listId}/uncheck-all"))->assertOk();
+    }
+
+    private function rename(string $listId, string $itemId, string $name): void
+    {
+        Carbon::setTestNow(Carbon::now()->addSeconds(1));
+        $this->patchJson($this->api("/lists/{$listId}/items/{$itemId}"), ['name' => $name])->assertOk();
+    }
+
+    /**
+     * What GET answers for each item: id, name, done state and completion time.
+     *
+     * @return list<array{id: string, name: string, done: mixed, done_at: mixed}>
+     */
+    private function shownWithDone(string $listId): array
+    {
+        $response = $this->getJson($this->api("/lists/{$listId}"));
+        $response->assertOk();
+
+        return array_map(fn (array $i) => [
+            'id'      => $i['id'],
+            'name'    => $i['name'],
+            'done'    => $i['done'] ?? 'missing',
+            'done_at' => array_key_exists('done_at', $i) ? $i['done_at'] : 'missing',
+        ], $response->json('items'));
+    }
+
+    /** @return array{id: string, name: string, done: bool, done_at: ?string} */
+    private static function entry(string $id, string $name, ?string $raw): array
+    {
+        return [
+            'id'      => $id,
+            'name'    => $name,
+            'done'    => $raw !== null,
+            'done_at' => $raw === null ? null : Carbon::createFromFormat('Y-m-d H:i:s', $raw, 'UTC')->format('Y-m-d\TH:i:s\Z'),
+        ];
+    }
+
+    #[Test]
+    public function a_check_and_a_rename_of_the_same_item_in_either_order_leave_it_checked_and_renamed(): void
+    {
+        // Check, then rename.
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+        $time = $this->checkItem($listId, $eggs);
+        $this->rename($listId, $eggs, 'Brown eggs');
+        $this->assertSame([
+            self::entry($milk, 'Milk', null),
+            self::entry($eggs, 'Brown eggs', $time),
+            self::entry($bread, 'Bread', null),
+        ], $this->shownWithDone($listId), 'check then rename');
+
+        // Rename, then check.
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+        $this->rename($listId, $eggs, 'Brown eggs');
+        $time = $this->checkItem($listId, $eggs);
+        $this->assertSame([
+            self::entry($milk, 'Milk', null),
+            self::entry($eggs, 'Brown eggs', $time),
+            self::entry($bread, 'Bread', null),
+        ], $this->shownWithDone($listId), 'rename then check');
+    }
+
+    #[Test]
+    public function a_check_and_a_move_of_the_same_item_in_either_order_leave_it_checked_in_its_new_place(): void
+    {
+        // Check, then move.
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+        $time = $this->checkItem($listId, $bread);
+        $this->move($listId, $bread, ['to' => 'first'], [$bread, $milk, $eggs], 'check then move');
+        $this->assertSame([
+            self::entry($bread, 'Bread', $time),
+            self::entry($milk, 'Milk', null),
+            self::entry($eggs, 'Eggs', null),
+        ], $this->shownWithDone($listId), 'check then move');
+
+        // Move, then check.
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+        $this->move($listId, $bread, ['to' => 'first'], [$bread, $milk, $eggs], 'move then check');
+        $time = $this->checkItem($listId, $bread);
+        $this->assertSame([
+            self::entry($bread, 'Bread', $time),
+            self::entry($milk, 'Milk', null),
+            self::entry($eggs, 'Eggs', null),
+        ], $this->shownWithDone($listId), 'move then check');
+    }
+
+    #[Test]
+    public function a_check_and_a_whole_list_save_keeping_the_item_in_either_order_leave_it_checked_in_the_saved_order(): void
+    {
+        // Check, then a save that keeps the item, renames it and re-orders.
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+        $time = $this->checkItem($listId, $eggs);
+        $this->saveWhole($listId, [$eggs, $bread, $milk], [$milk => 'Milk', $eggs => 'Brown eggs', $bread => 'Bread']);
+        $this->assertSame([
+            self::entry($eggs, 'Brown eggs', $time),
+            self::entry($bread, 'Bread', null),
+            self::entry($milk, 'Milk', null),
+        ], $this->shownWithDone($listId), 'check then save');
+
+        // The save, then the check.
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+        $this->saveWhole($listId, [$eggs, $bread, $milk], [$milk => 'Milk', $eggs => 'Brown eggs', $bread => 'Bread']);
+        $time = $this->checkItem($listId, $eggs);
+        $this->assertSame([
+            self::entry($eggs, 'Brown eggs', $time),
+            self::entry($bread, 'Bread', null),
+            self::entry($milk, 'Milk', null),
+        ], $this->shownWithDone($listId), 'save then check');
+    }
+
+    #[Test]
+    public function a_check_then_a_removal_removes_the_item_and_a_removal_then_a_check_answers_the_item_404_and_writes_nothing(): void
+    {
+        $chain = $this->enableRecordingBridge();
+
+        // Check, then remove.
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+        $this->checkItem($listId, $eggs);
+        Carbon::setTestNow(Carbon::now()->addSeconds(1));
+        $this->deleteJson($this->api("/lists/{$listId}/items/{$eggs}"))->assertStatus(204);
+        $this->assertSame([self::entry($milk, 'Milk', null), self::entry($bread, 'Bread', null)], $this->shownWithDone($listId), 'check then remove');
+        $this->assertNotNull(DB::table(self::ITEMS)->where('id', $eggs)->value('deleted_at'), 'check then remove: the item is removed');
+
+        // Remove, then check: refused, nothing written or published.
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+        $this->deleteJson($this->api("/lists/{$listId}/items/{$eggs}"))->assertStatus(204);
+        Carbon::setTestNow(Carbon::now()->addSeconds(1));
+        $before = $this->snapshot();
+        $chain->reset();
+
+        $response = $this->postJson($this->api("/lists/{$listId}/items/{$eggs}/check"));
+
+        $response->assertStatus(404);
+        $this->assertSame(['message' => 'No item with this id in this list.'], $response->json(), 'remove then check: the item refusal');
+        $this->assertSame($before, $this->snapshot(), 'remove then check: every row unchanged');
+        $this->assertSame([], $chain->published, 'remove then check: nothing published');
+        $this->assertSame([self::entry($milk, 'Milk', null), self::entry($bread, 'Bread', null)], $this->shownWithDone($listId), 'remove then check');
+    }
+
+    #[Test]
+    public function a_check_and_uncheck_all_leave_the_item_checked_only_when_the_check_comes_second(): void
+    {
+        // Check, then Uncheck all: unchecked.
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+        $this->checkItem($listId, $milk);
+        $this->checkItem($listId, $eggs);
+        $this->uncheckAll($listId);
+        $this->assertSame([
+            self::entry($milk, 'Milk', null),
+            self::entry($eggs, 'Eggs', null),
+            self::entry($bread, 'Bread', null),
+        ], $this->shownWithDone($listId), 'check then Uncheck all');
+
+        // Uncheck all, then check: checked.
+        [$listId, [$milk, $eggs, $bread]] = $this->makeList(['Milk', 'Eggs', 'Bread']);
+        $this->checkItem($listId, $milk);
+        $this->uncheckAll($listId);
+        $time = $this->checkItem($listId, $eggs);
+        $this->assertSame([
+            self::entry($milk, 'Milk', null),
+            self::entry($eggs, 'Eggs', $time),
+            self::entry($bread, 'Bread', null),
+        ], $this->shownWithDone($listId), 'Uncheck all then check');
+    }
+
+    #[Test]
+    public function an_add_after_uncheck_all_is_unchecked_and_the_rest_stay_unchecked(): void
+    {
+        [$listId, [$milk, $eggs]] = $this->makeList(['Milk', 'Eggs']);
+        $this->checkItem($listId, $milk);
+        $this->checkItem($listId, $eggs);
+        $this->uncheckAll($listId);
+
+        Carbon::setTestNow(Carbon::now()->addSeconds(1));
+        $butter = $this->add($listId, 'Butter');
+
+        $this->assertSame([
+            self::entry($milk, 'Milk', null),
+            self::entry($eggs, 'Eggs', null),
+            self::entry($butter, 'Butter', null),
+        ], $this->shownWithDone($listId), 'Uncheck all then add');
+        $this->assertSame(
+            [null, null, null],
+            DB::table(self::ITEMS)->where('item_list_id', $listId)->orderBy('id')->pluck('done_at')->all(),
+            'no row has a completion time'
+        );
+    }
 }
