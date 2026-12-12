@@ -12,7 +12,15 @@ class Item extends Model
 
     protected $table = 'clarion_app_lists_items';
 
-    protected $fillable = ['name', 'item_list_id'];
+    /**
+     * position is fillable for the package's own writes, which always build an
+     * item from explicit attributes; a request entry is never mass-assigned.
+     */
+    protected $fillable = ['name', 'item_list_id', 'position'];
+
+    protected $casts = [
+        'position' => 'integer',
+    ];
 
     public function itemList()
     {
