@@ -1,0 +1,124 @@
+{
+    "captured_on": "11.57.2",
+    "clone_order_names": [
+        "Derived A",
+        "Derived B",
+        "Stored at the derived position",
+        "Derived C",
+        "Apart",
+        "Stored C",
+        "Stored A",
+        "Stored B"
+    ],
+    "order": [
+        "10b6b3af-c9d6-42ae-94e3-2f06988912c5",
+        "3ae1be20-521a-4fab-b63f-732cf1cf4822",
+        "42a67d37-a551-4de0-9265-091f7e996641",
+        "d57f6310-1090-47b3-8eb8-613bc9171a84",
+        "b08e809a-bb0e-4f02-807f-03d325115656",
+        "1f15c825-21bd-4fa1-8eb8-e2dbe0191df1",
+        "86ceb48d-92a6-4976-b778-225d61035ccc",
+        "cb9cfffe-a5c7-4617-930e-6baad95a9b2e"
+    ],
+    "order_names": [
+        "Derived A",
+        "Derived B",
+        "Stored at the derived position",
+        "Derived C",
+        "Apart",
+        "Stored C",
+        "Stored A",
+        "Stored B"
+    ],
+    "rows": {
+        "items": [
+            {
+                "created_at": "2026-12-23 12:10:00",
+                "deleted_at": null,
+                "done_at": null,
+                "id": "86ceb48d-92a6-4976-b778-225d61035ccc",
+                "item_list_id": "b2127fd1-fbc8-49c3-99be-6bb2c8653a7f",
+                "name": "Stored A",
+                "position": 1798029000000000,
+                "updated_at": "2026-12-23 12:10:00"
+            },
+            {
+                "created_at": "2026-12-23 12:11:00",
+                "deleted_at": null,
+                "done_at": null,
+                "id": "cb9cfffe-a5c7-4617-930e-6baad95a9b2e",
+                "item_list_id": "b2127fd1-fbc8-49c3-99be-6bb2c8653a7f",
+                "name": "Stored B",
+                "position": 1798029000000000,
+                "updated_at": "2026-12-23 12:11:00"
+            },
+            {
+                "created_at": "2026-12-23 12:12:00",
+                "deleted_at": null,
+                "done_at": null,
+                "id": "1f15c825-21bd-4fa1-8eb8-e2dbe0191df1",
+                "item_list_id": "b2127fd1-fbc8-49c3-99be-6bb2c8653a7f",
+                "name": "Stored C",
+                "position": 1798029000000000,
+                "updated_at": "2026-12-23 12:12:00"
+            },
+            {
+                "created_at": "2026-12-23 12:00:00",
+                "deleted_at": null,
+                "done_at": null,
+                "id": "10b6b3af-c9d6-42ae-94e3-2f06988912c5",
+                "item_list_id": "b2127fd1-fbc8-49c3-99be-6bb2c8653a7f",
+                "name": "Derived A",
+                "position": null,
+                "updated_at": "2026-12-23 12:00:00"
+            },
+            {
+                "created_at": "2026-12-23 12:00:00",
+                "deleted_at": null,
+                "done_at": null,
+                "id": "3ae1be20-521a-4fab-b63f-732cf1cf4822",
+                "item_list_id": "b2127fd1-fbc8-49c3-99be-6bb2c8653a7f",
+                "name": "Derived B",
+                "position": null,
+                "updated_at": "2026-12-23 12:00:00"
+            },
+            {
+                "created_at": "2026-12-23 12:00:00",
+                "deleted_at": null,
+                "done_at": null,
+                "id": "d57f6310-1090-47b3-8eb8-613bc9171a84",
+                "item_list_id": "b2127fd1-fbc8-49c3-99be-6bb2c8653a7f",
+                "name": "Derived C",
+                "position": null,
+                "updated_at": "2026-12-23 12:00:00"
+            },
+            {
+                "created_at": "2026-12-23 12:13:00",
+                "deleted_at": null,
+                "done_at": null,
+                "id": "42a67d37-a551-4de0-9265-091f7e996641",
+                "item_list_id": "b2127fd1-fbc8-49c3-99be-6bb2c8653a7f",
+                "name": "Stored at the derived position",
+                "position": 1798027200000000,
+                "updated_at": "2026-12-23 12:13:00"
+            },
+            {
+                "created_at": "2026-12-23 12:14:00",
+                "deleted_at": null,
+                "done_at": null,
+                "id": "b08e809a-bb0e-4f02-807f-03d325115656",
+                "item_list_id": "b2127fd1-fbc8-49c3-99be-6bb2c8653a7f",
+                "name": "Apart",
+                "position": 1798028100000000,
+                "updated_at": "2026-12-23 12:14:00"
+            }
+        ],
+        "list": {
+            "created_at": "2026-12-23 12:00:00",
+            "deleted_at": null,
+            "id": "b2127fd1-fbc8-49c3-99be-6bb2c8653a7f",
+            "name": "Ties",
+            "updated_at": "2026-12-23 12:00:00"
+        }
+    }
+}

@@ -1,0 +1,1313 @@
+{
+    "captured_on": "11.57.2",
+    "steps": [
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:34:57",
+                            "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                            "name": "Groceries",
+                            "updated_at": "2026-12-23 12:34:57"
+                        },
+                        "tableName": "clarion_app_lists_item_lists"
+                    },
+                    "key": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                    "raw": "{\"tableName\":\"clarion_app_lists_item_lists\",\"tableData\":{\"name\":\"Groceries\",\"id\":\"3b53f001-4983-43bb-adf0-3b8e1b2ad80a\",\"updated_at\":\"2026-12-23 12:34:57\",\"created_at\":\"2026-12-23 12:34:57\"}}",
+                    "stream": "clarion-app-lists-item-lists"
+                },
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:34:57",
+                            "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                            "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                            "name": "Milk",
+                            "position": 1798029297000000,
+                            "updated_at": "2026-12-23 12:34:57"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"name\":\"Milk\",\"item_list_id\":\"3b53f001-4983-43bb-adf0-3b8e1b2ad80a\",\"position\":1798029297000000,\"id\":\"af9a6abb-0073-4709-bf19-a6c2135bf71e\",\"updated_at\":\"2026-12-23 12:34:57\",\"created_at\":\"2026-12-23 12:34:57\"}}",
+                    "stream": "clarion-app-lists-items"
+                },
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:34:57",
+                            "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                            "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                            "name": "Eggs",
+                            "position": 1798029297001000,
+                            "updated_at": "2026-12-23 12:34:57"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"name\":\"Eggs\",\"item_list_id\":\"3b53f001-4983-43bb-adf0-3b8e1b2ad80a\",\"position\":1798029297001000,\"id\":\"5135a090-dfd2-4015-ac51-e650b1802b78\",\"updated_at\":\"2026-12-23 12:34:57\",\"created_at\":\"2026-12-23 12:34:57\"}}",
+                    "stream": "clarion-app-lists-items"
+                },
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:34:57",
+                            "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                            "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                            "name": "Bread",
+                            "position": 1798029297002000,
+                            "updated_at": "2026-12-23 12:34:57"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"name\":\"Bread\",\"item_list_id\":\"3b53f001-4983-43bb-adf0-3b8e1b2ad80a\",\"position\":1798029297002000,\"id\":\"9d227b37-0cca-4381-8ef6-d92d7208fe0a\",\"updated_at\":\"2026-12-23 12:34:57\",\"created_at\":\"2026-12-23 12:34:57\"}}",
+                    "stream": "clarion-app-lists-items"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Groceries",
+                        "updated_at": "2026-12-23 12:34:57"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:34:57"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:57"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029297002000,
+                        "updated_at": "2026-12-23 12:34:57"
+                    }
+                ]
+            },
+            "step": "create a list with three items"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:34:58",
+                            "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                            "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                            "name": "Butter",
+                            "position": 1798029298000000,
+                            "updated_at": "2026-12-23 12:34:58"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"name\":\"Butter\",\"item_list_id\":\"3b53f001-4983-43bb-adf0-3b8e1b2ad80a\",\"position\":1798029298000000,\"id\":\"8076c810-fcdf-49d7-b6df-b9ad15af2f4d\",\"updated_at\":\"2026-12-23 12:34:58\",\"created_at\":\"2026-12-23 12:34:58\"}}",
+                    "stream": "clarion-app-lists-items"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Groceries",
+                        "updated_at": "2026-12-23 12:34:57"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:34:57"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:57"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029297002000,
+                        "updated_at": "2026-12-23 12:34:57"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029298000000,
+                        "updated_at": "2026-12-23 12:34:58"
+                    }
+                ]
+            },
+            "step": "add an item"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:34:57",
+                            "deleted_at": null,
+                            "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                            "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                            "name": "Free-range eggs",
+                            "updated_at": "2026-12-23 12:34:59"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"id\":\"5135a090-dfd2-4015-ac51-e650b1802b78\",\"item_list_id\":\"3b53f001-4983-43bb-adf0-3b8e1b2ad80a\",\"name\":\"Free-range eggs\",\"created_at\":\"2026-12-23 12:34:57\",\"updated_at\":\"2026-12-23 12:34:59\",\"deleted_at\":null}}",
+                    "stream": "clarion-app-lists-items"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Groceries",
+                        "updated_at": "2026-12-23 12:34:57"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:34:57"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:59"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029297002000,
+                        "updated_at": "2026-12-23 12:34:57"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029298000000,
+                        "updated_at": "2026-12-23 12:34:58"
+                    }
+                ]
+            },
+            "step": "rename an item"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                            "position": 1798029296999000,
+                            "updated_at": "2026-12-23 12:35:00"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"id\":\"8076c810-fcdf-49d7-b6df-b9ad15af2f4d\",\"position\":1798029296999000,\"updated_at\":\"2026-12-23 12:35:00\"}}",
+                    "stream": "clarion-app-lists-items"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Groceries",
+                        "updated_at": "2026-12-23 12:34:57"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:34:57"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:59"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029297002000,
+                        "updated_at": "2026-12-23 12:34:57"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029296999000,
+                        "updated_at": "2026-12-23 12:35:00"
+                    }
+                ]
+            },
+            "step": "move an item first"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                            "position": 1798029296999500,
+                            "updated_at": "2026-12-23 12:35:01"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"id\":\"9d227b37-0cca-4381-8ef6-d92d7208fe0a\",\"position\":1798029296999500,\"updated_at\":\"2026-12-23 12:35:01\"}}",
+                    "stream": "clarion-app-lists-items"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Groceries",
+                        "updated_at": "2026-12-23 12:34:57"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:34:57"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:59"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:01"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029296999000,
+                        "updated_at": "2026-12-23 12:35:00"
+                    }
+                ]
+            },
+            "step": "move an item before another"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                            "position": 1798029296999750,
+                            "updated_at": "2026-12-23 12:35:02"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"id\":\"8076c810-fcdf-49d7-b6df-b9ad15af2f4d\",\"position\":1798029296999750,\"updated_at\":\"2026-12-23 12:35:02\"}}",
+                    "stream": "clarion-app-lists-items"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Groceries",
+                        "updated_at": "2026-12-23 12:34:57"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:34:57"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:59"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:01"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029296999750,
+                        "updated_at": "2026-12-23 12:35:02"
+                    }
+                ]
+            },
+            "step": "move an item after another"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "done_at": "2026-12-23 12:35:03",
+                            "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                            "updated_at": "2026-12-23 12:35:03"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"id\":\"af9a6abb-0073-4709-bf19-a6c2135bf71e\",\"done_at\":\"2026-12-23 12:35:03\",\"updated_at\":\"2026-12-23 12:35:03\"}}",
+                    "stream": "clarion-app-lists-items"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Groceries",
+                        "updated_at": "2026-12-23 12:34:57"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": "2026-12-23 12:35:03",
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:35:03"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:59"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:01"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029296999750,
+                        "updated_at": "2026-12-23 12:35:02"
+                    }
+                ]
+            },
+            "step": "check an item"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "done_at": "2026-12-23 12:35:04",
+                            "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                            "updated_at": "2026-12-23 12:35:04"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"id\":\"9d227b37-0cca-4381-8ef6-d92d7208fe0a\",\"done_at\":\"2026-12-23 12:35:04\",\"updated_at\":\"2026-12-23 12:35:04\"}}",
+                    "stream": "clarion-app-lists-items"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Groceries",
+                        "updated_at": "2026-12-23 12:34:57"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": "2026-12-23 12:35:03",
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:35:03"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:59"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": "2026-12-23 12:35:04",
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:04"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029296999750,
+                        "updated_at": "2026-12-23 12:35:02"
+                    }
+                ]
+            },
+            "step": "check another item"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "done_at": null,
+                            "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                            "updated_at": "2026-12-23 12:35:05"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"id\":\"af9a6abb-0073-4709-bf19-a6c2135bf71e\",\"done_at\":null,\"updated_at\":\"2026-12-23 12:35:05\"}}",
+                    "stream": "clarion-app-lists-items"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Groceries",
+                        "updated_at": "2026-12-23 12:34:57"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:35:05"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:59"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": "2026-12-23 12:35:04",
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:04"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029296999750,
+                        "updated_at": "2026-12-23 12:35:02"
+                    }
+                ]
+            },
+            "step": "uncheck an item"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "done_at": null,
+                            "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                            "updated_at": "2026-12-23 12:35:06"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"id\":\"9d227b37-0cca-4381-8ef6-d92d7208fe0a\",\"done_at\":null,\"updated_at\":\"2026-12-23 12:35:06\"}}",
+                    "stream": "clarion-app-lists-items"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Groceries",
+                        "updated_at": "2026-12-23 12:34:57"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:35:05"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:59"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:06"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029296999750,
+                        "updated_at": "2026-12-23 12:35:02"
+                    }
+                ]
+            },
+            "step": "uncheck all"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:34:57",
+                            "deleted_at": null,
+                            "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                            "name": "Weekly groceries",
+                            "updated_at": "2026-12-23 12:35:07"
+                        },
+                        "tableName": "clarion_app_lists_item_lists"
+                    },
+                    "key": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                    "raw": "{\"tableName\":\"clarion_app_lists_item_lists\",\"tableData\":{\"id\":\"3b53f001-4983-43bb-adf0-3b8e1b2ad80a\",\"name\":\"Weekly groceries\",\"created_at\":\"2026-12-23 12:34:57\",\"updated_at\":\"2026-12-23 12:35:07\",\"deleted_at\":null}}",
+                    "stream": "clarion-app-lists-item-lists"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Weekly groceries",
+                        "updated_at": "2026-12-23 12:35:07"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:35:05"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:59"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:06"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029296999750,
+                        "updated_at": "2026-12-23 12:35:02"
+                    }
+                ]
+            },
+            "step": "rename the list"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:35:08",
+                            "id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                            "name": "Weekly groceries",
+                            "updated_at": "2026-12-23 12:35:08"
+                        },
+                        "tableName": "clarion_app_lists_item_lists"
+                    },
+                    "key": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                    "raw": "{\"tableName\":\"clarion_app_lists_item_lists\",\"tableData\":{\"name\":\"Weekly groceries\",\"id\":\"caf988a0-1b06-401b-bfb4-c9d9bd0e419f\",\"updated_at\":\"2026-12-23 12:35:08\",\"created_at\":\"2026-12-23 12:35:08\"}}",
+                    "stream": "clarion-app-lists-item-lists"
+                },
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:35:08",
+                            "id": "0e4a33bf-b01c-487d-a656-628f86e666fd",
+                            "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                            "name": "Bread",
+                            "position": 1798029296999500,
+                            "updated_at": "2026-12-23 12:35:08"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "0e4a33bf-b01c-487d-a656-628f86e666fd",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"name\":\"Bread\",\"item_list_id\":\"caf988a0-1b06-401b-bfb4-c9d9bd0e419f\",\"position\":1798029296999500,\"id\":\"0e4a33bf-b01c-487d-a656-628f86e666fd\",\"updated_at\":\"2026-12-23 12:35:08\",\"created_at\":\"2026-12-23 12:35:08\"}}",
+                    "stream": "clarion-app-lists-items"
+                },
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:35:08",
+                            "id": "16e0c4bc-dcbe-420b-b6d6-abba6a7fc78b",
+                            "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                            "name": "Butter",
+                            "position": 1798029296999750,
+                            "updated_at": "2026-12-23 12:35:08"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "16e0c4bc-dcbe-420b-b6d6-abba6a7fc78b",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"name\":\"Butter\",\"item_list_id\":\"caf988a0-1b06-401b-bfb4-c9d9bd0e419f\",\"position\":1798029296999750,\"id\":\"16e0c4bc-dcbe-420b-b6d6-abba6a7fc78b\",\"updated_at\":\"2026-12-23 12:35:08\",\"created_at\":\"2026-12-23 12:35:08\"}}",
+                    "stream": "clarion-app-lists-items"
+                },
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:35:08",
+                            "id": "9d9c9c9b-920c-46cf-a783-d7e25caa3516",
+                            "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                            "name": "Milk",
+                            "position": 1798029297000000,
+                            "updated_at": "2026-12-23 12:35:08"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "9d9c9c9b-920c-46cf-a783-d7e25caa3516",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"name\":\"Milk\",\"item_list_id\":\"caf988a0-1b06-401b-bfb4-c9d9bd0e419f\",\"position\":1798029297000000,\"id\":\"9d9c9c9b-920c-46cf-a783-d7e25caa3516\",\"updated_at\":\"2026-12-23 12:35:08\",\"created_at\":\"2026-12-23 12:35:08\"}}",
+                    "stream": "clarion-app-lists-items"
+                },
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:35:08",
+                            "id": "e83980a3-3b24-4bab-a205-a2ee4e12ae98",
+                            "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                            "name": "Free-range eggs",
+                            "position": 1798029297001000,
+                            "updated_at": "2026-12-23 12:35:08"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "e83980a3-3b24-4bab-a205-a2ee4e12ae98",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"name\":\"Free-range eggs\",\"item_list_id\":\"caf988a0-1b06-401b-bfb4-c9d9bd0e419f\",\"position\":1798029297001000,\"id\":\"e83980a3-3b24-4bab-a205-a2ee4e12ae98\",\"updated_at\":\"2026-12-23 12:35:08\",\"created_at\":\"2026-12-23 12:35:08\"}}",
+                    "stream": "clarion-app-lists-items"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Weekly groceries",
+                        "updated_at": "2026-12-23 12:35:07"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Weekly groceries",
+                        "updated_at": "2026-12-23 12:35:08"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:35:05"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:59"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:06"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029296999750,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "0e4a33bf-b01c-487d-a656-628f86e666fd",
+                        "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "16e0c4bc-dcbe-420b-b6d6-abba6a7fc78b",
+                        "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Butter",
+                        "position": 1798029296999750,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d9c9c9b-920c-46cf-a783-d7e25caa3516",
+                        "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "e83980a3-3b24-4bab-a205-a2ee4e12ae98",
+                        "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:35:08"
+                    }
+                ]
+            },
+            "step": "clone the list"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:34:57",
+                            "deleted_at": "2026-12-23 12:35:09",
+                            "done_at": null,
+                            "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                            "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                            "name": "Milk",
+                            "position": 1798029297000000,
+                            "updated_at": "2026-12-23 12:35:09"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"id\":\"af9a6abb-0073-4709-bf19-a6c2135bf71e\",\"item_list_id\":\"3b53f001-4983-43bb-adf0-3b8e1b2ad80a\",\"name\":\"Milk\",\"position\":1798029297000000,\"done_at\":null,\"created_at\":\"2026-12-23 12:34:57\",\"updated_at\":\"2026-12-23 12:35:09\",\"deleted_at\":\"2026-12-23 12:35:09\"}}",
+                    "stream": "clarion-app-lists-items"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Weekly groceries",
+                        "updated_at": "2026-12-23 12:35:07"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Weekly groceries",
+                        "updated_at": "2026-12-23 12:35:08"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": "2026-12-23 12:35:09",
+                        "done_at": null,
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:35:09"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:34:59"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:06"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029296999750,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "0e4a33bf-b01c-487d-a656-628f86e666fd",
+                        "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "16e0c4bc-dcbe-420b-b6d6-abba6a7fc78b",
+                        "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Butter",
+                        "position": 1798029296999750,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d9c9c9b-920c-46cf-a783-d7e25caa3516",
+                        "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "e83980a3-3b24-4bab-a205-a2ee4e12ae98",
+                        "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:35:08"
+                    }
+                ]
+            },
+            "step": "remove an item"
+        },
+        {
+            "publications": [
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:34:57",
+                            "deleted_at": "2026-12-23 12:35:10",
+                            "done_at": null,
+                            "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                            "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                            "name": "Bread",
+                            "position": 1798029296999500,
+                            "updated_at": "2026-12-23 12:35:10"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"id\":\"9d227b37-0cca-4381-8ef6-d92d7208fe0a\",\"item_list_id\":\"3b53f001-4983-43bb-adf0-3b8e1b2ad80a\",\"name\":\"Bread\",\"position\":1798029296999500,\"done_at\":null,\"created_at\":\"2026-12-23 12:34:57\",\"updated_at\":\"2026-12-23 12:35:10\",\"deleted_at\":\"2026-12-23 12:35:10\"}}",
+                    "stream": "clarion-app-lists-items"
+                },
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:34:58",
+                            "deleted_at": "2026-12-23 12:35:10",
+                            "done_at": null,
+                            "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                            "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                            "name": "Butter",
+                            "position": 1798029296999750,
+                            "updated_at": "2026-12-23 12:35:10"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"id\":\"8076c810-fcdf-49d7-b6df-b9ad15af2f4d\",\"item_list_id\":\"3b53f001-4983-43bb-adf0-3b8e1b2ad80a\",\"name\":\"Butter\",\"position\":1798029296999750,\"done_at\":null,\"created_at\":\"2026-12-23 12:34:58\",\"updated_at\":\"2026-12-23 12:35:10\",\"deleted_at\":\"2026-12-23 12:35:10\"}}",
+                    "stream": "clarion-app-lists-items"
+                },
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:34:57",
+                            "deleted_at": "2026-12-23 12:35:10",
+                            "done_at": null,
+                            "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                            "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                            "name": "Free-range eggs",
+                            "position": 1798029297001000,
+                            "updated_at": "2026-12-23 12:35:10"
+                        },
+                        "tableName": "clarion_app_lists_items"
+                    },
+                    "key": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                    "raw": "{\"tableName\":\"clarion_app_lists_items\",\"tableData\":{\"id\":\"5135a090-dfd2-4015-ac51-e650b1802b78\",\"item_list_id\":\"3b53f001-4983-43bb-adf0-3b8e1b2ad80a\",\"name\":\"Free-range eggs\",\"position\":1798029297001000,\"done_at\":null,\"created_at\":\"2026-12-23 12:34:57\",\"updated_at\":\"2026-12-23 12:35:10\",\"deleted_at\":\"2026-12-23 12:35:10\"}}",
+                    "stream": "clarion-app-lists-items"
+                },
+                {
+                    "entry": {
+                        "tableData": {
+                            "created_at": "2026-12-23 12:34:57",
+                            "deleted_at": "2026-12-23 12:35:10",
+                            "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                            "name": "Weekly groceries",
+                            "updated_at": "2026-12-23 12:35:10"
+                        },
+                        "tableName": "clarion_app_lists_item_lists"
+                    },
+                    "key": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                    "raw": "{\"tableName\":\"clarion_app_lists_item_lists\",\"tableData\":{\"id\":\"3b53f001-4983-43bb-adf0-3b8e1b2ad80a\",\"name\":\"Weekly groceries\",\"created_at\":\"2026-12-23 12:34:57\",\"updated_at\":\"2026-12-23 12:35:10\",\"deleted_at\":\"2026-12-23 12:35:10\"}}",
+                    "stream": "clarion-app-lists-item-lists"
+                }
+            ],
+            "receiver": {
+                "clarion_app_lists_item_lists": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": "2026-12-23 12:35:10",
+                        "id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Weekly groceries",
+                        "updated_at": "2026-12-23 12:35:10"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Weekly groceries",
+                        "updated_at": "2026-12-23 12:35:08"
+                    }
+                ],
+                "clarion_app_lists_items": [
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": "2026-12-23 12:35:09",
+                        "done_at": null,
+                        "id": "af9a6abb-0073-4709-bf19-a6c2135bf71e",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:35:09"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": "2026-12-23 12:35:10",
+                        "done_at": null,
+                        "id": "5135a090-dfd2-4015-ac51-e650b1802b78",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:35:10"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:57",
+                        "deleted_at": "2026-12-23 12:35:10",
+                        "done_at": null,
+                        "id": "9d227b37-0cca-4381-8ef6-d92d7208fe0a",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:10"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": "2026-12-23 12:35:10",
+                        "done_at": null,
+                        "id": "8076c810-fcdf-49d7-b6df-b9ad15af2f4d",
+                        "item_list_id": "3b53f001-4983-43bb-adf0-3b8e1b2ad80a",
+                        "name": "Butter",
+                        "position": 1798029296999750,
+                        "updated_at": "2026-12-23 12:35:10"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "0e4a33bf-b01c-487d-a656-628f86e666fd",
+                        "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Bread",
+                        "position": 1798029296999500,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "16e0c4bc-dcbe-420b-b6d6-abba6a7fc78b",
+                        "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Butter",
+                        "position": 1798029296999750,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "9d9c9c9b-920c-46cf-a783-d7e25caa3516",
+                        "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Milk",
+                        "position": 1798029297000000,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:08",
+                        "deleted_at": null,
+                        "done_at": null,
+                        "id": "e83980a3-3b24-4bab-a205-a2ee4e12ae98",
+                        "item_list_id": "caf988a0-1b06-401b-bfb4-c9d9bd0e419f",
+                        "name": "Free-range eggs",
+                        "position": 1798029297001000,
+                        "updated_at": "2026-12-23 12:35:08"
+                    }
+                ]
+            },
+            "step": "remove the list"
+        }
+    ]
+}

@@ -1,0 +1,1514 @@
+{
+    "answers": [
+        {
+            "body": [],
+            "content_type": "application/json",
+            "request": "GET lists, none yet",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029298000000,
+                        "updated_at": "2026-12-23 12:34:58"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029298001000,
+                        "updated_at": "2026-12-23 12:34:58"
+                    }
+                ],
+                "name": "Groceries",
+                "progress": {
+                    "done": 0,
+                    "total": 2
+                },
+                "updated_at": "2026-12-23 12:34:58"
+            },
+            "content_type": "application/json",
+            "request": "POST lists: create with items",
+            "status": 201
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:59",
+                "deleted_at": null,
+                "id": "dbf77558-db31-4441-a7e5-9f1dfc13f33b",
+                "items": [],
+                "name": "Hardware",
+                "progress": {
+                    "done": 0,
+                    "total": 0
+                },
+                "updated_at": "2026-12-23 12:34:59"
+            },
+            "content_type": "application/json",
+            "request": "POST lists: create without items",
+            "status": 201
+        },
+        {
+            "body": [
+                {
+                    "created_at": "2026-12-23 12:34:58",
+                    "deleted_at": null,
+                    "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                    "items": [
+                        {
+                            "created_at": "2026-12-23 12:34:58",
+                            "deleted_at": null,
+                            "done": false,
+                            "done_at": null,
+                            "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                            "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                            "name": "Milk",
+                            "position": 1798029298000000,
+                            "updated_at": "2026-12-23 12:34:58"
+                        },
+                        {
+                            "created_at": "2026-12-23 12:34:58",
+                            "deleted_at": null,
+                            "done": false,
+                            "done_at": null,
+                            "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                            "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                            "name": "Eggs",
+                            "position": 1798029298001000,
+                            "updated_at": "2026-12-23 12:34:58"
+                        }
+                    ],
+                    "name": "Groceries",
+                    "progress": {
+                        "done": 0,
+                        "total": 2
+                    },
+                    "updated_at": "2026-12-23 12:34:58"
+                },
+                {
+                    "created_at": "2026-12-23 12:34:59",
+                    "deleted_at": null,
+                    "id": "dbf77558-db31-4441-a7e5-9f1dfc13f33b",
+                    "items": [],
+                    "name": "Hardware",
+                    "progress": {
+                        "done": 0,
+                        "total": 0
+                    },
+                    "updated_at": "2026-12-23 12:34:59"
+                }
+            ],
+            "content_type": "application/json",
+            "request": "GET lists, two",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029298000000,
+                        "updated_at": "2026-12-23 12:34:58"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029298001000,
+                        "updated_at": "2026-12-23 12:34:58"
+                    }
+                ],
+                "name": "Groceries",
+                "progress": {
+                    "done": 0,
+                    "total": 2
+                },
+                "updated_at": "2026-12-23 12:34:58"
+            },
+            "content_type": "application/json",
+            "request": "GET lists/{id}",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029302000000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029302002000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 0,
+                    "total": 3
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "PUT lists/{id}: save whole",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:59",
+                "deleted_at": null,
+                "id": "dbf77558-db31-4441-a7e5-9f1dfc13f33b",
+                "items": [],
+                "name": "Tools",
+                "progress": {
+                    "done": 0,
+                    "total": 0
+                },
+                "updated_at": "2026-12-23 12:35:03"
+            },
+            "content_type": "application/json",
+            "request": "PATCH lists/{id}: name only",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:35:04",
+                "deleted_at": null,
+                "done": false,
+                "done_at": null,
+                "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "name": "Butter",
+                "position": 1798029304000000,
+                "updated_at": "2026-12-23 12:35:04"
+            },
+            "content_type": "application/json",
+            "request": "POST lists/{id}/items: add",
+            "status": 201
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:35:04",
+                "deleted_at": null,
+                "done": false,
+                "done_at": null,
+                "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "name": "Salted butter",
+                "position": 1798029304000000,
+                "updated_at": "2026-12-23 12:35:05"
+            },
+            "content_type": "application/json",
+            "request": "PATCH lists/{id}/items/{id}: rename",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:35:04",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Salted butter",
+                        "position": 1798029301999000,
+                        "updated_at": "2026-12-23 12:35:06"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029302000000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029302002000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 0,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "POST move: first",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029302000000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029302002000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:04",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Salted butter",
+                        "position": 1798029307000000,
+                        "updated_at": "2026-12-23 12:35:07"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 0,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "POST move: last",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029301999000,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029302000000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:04",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Salted butter",
+                        "position": 1798029307000000,
+                        "updated_at": "2026-12-23 12:35:07"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 0,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "POST move: before",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029301999000,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029304500500,
+                        "updated_at": "2026-12-23 12:35:09"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:04",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Salted butter",
+                        "position": 1798029307000000,
+                        "updated_at": "2026-12-23 12:35:07"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 0,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "POST move: after",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029301999000,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:02"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029304500500,
+                        "updated_at": "2026-12-23 12:35:09"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:04",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Salted butter",
+                        "position": 1798029307000000,
+                        "updated_at": "2026-12-23 12:35:07"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 0,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "POST move: where it is",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029301999000,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": true,
+                        "done_at": "2026-12-23T12:35:11Z",
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:11"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029304500500,
+                        "updated_at": "2026-12-23 12:35:09"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:04",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Salted butter",
+                        "position": 1798029307000000,
+                        "updated_at": "2026-12-23 12:35:07"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 1,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "POST check",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029301999000,
+                        "updated_at": "2026-12-23 12:35:08"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": true,
+                        "done_at": "2026-12-23T12:35:11Z",
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:11"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029304500500,
+                        "updated_at": "2026-12-23 12:35:09"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:04",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Salted butter",
+                        "position": 1798029307000000,
+                        "updated_at": "2026-12-23 12:35:07"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 1,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "POST check again",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": true,
+                        "done_at": "2026-12-23T12:35:13Z",
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029301999000,
+                        "updated_at": "2026-12-23 12:35:13"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": true,
+                        "done_at": "2026-12-23T12:35:11Z",
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:11"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029304500500,
+                        "updated_at": "2026-12-23 12:35:09"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:04",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Salted butter",
+                        "position": 1798029307000000,
+                        "updated_at": "2026-12-23 12:35:07"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 2,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "POST check another",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": true,
+                        "done_at": "2026-12-23T12:35:13Z",
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029301999000,
+                        "updated_at": "2026-12-23 12:35:13"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:14"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029304500500,
+                        "updated_at": "2026-12-23 12:35:09"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:04",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Salted butter",
+                        "position": 1798029307000000,
+                        "updated_at": "2026-12-23 12:35:07"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 1,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "POST uncheck",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": true,
+                        "done_at": "2026-12-23T12:35:13Z",
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029301999000,
+                        "updated_at": "2026-12-23 12:35:13"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:14"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029304500500,
+                        "updated_at": "2026-12-23 12:35:09"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:04",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Salted butter",
+                        "position": 1798029307000000,
+                        "updated_at": "2026-12-23 12:35:07"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 1,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "POST uncheck again",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029301999000,
+                        "updated_at": "2026-12-23 12:35:16"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:14"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029304500500,
+                        "updated_at": "2026-12-23 12:35:09"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:04",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Salted butter",
+                        "position": 1798029307000000,
+                        "updated_at": "2026-12-23 12:35:07"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 0,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "POST uncheck all",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:34:58",
+                "deleted_at": null,
+                "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:35:02",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "f27f340c-00d7-4b56-886e-f6f2c1b4f27b",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Bread",
+                        "position": 1798029301999000,
+                        "updated_at": "2026-12-23 12:35:16"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:14"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:34:58",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Eggs",
+                        "position": 1798029304500500,
+                        "updated_at": "2026-12-23 12:35:09"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:04",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                        "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                        "name": "Salted butter",
+                        "position": 1798029307000000,
+                        "updated_at": "2026-12-23 12:35:07"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 0,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:02"
+            },
+            "content_type": "application/json",
+            "request": "POST uncheck all, nothing checked",
+            "status": 200
+        },
+        {
+            "body": {
+                "created_at": "2026-12-23 12:35:18",
+                "deleted_at": null,
+                "id": "c77e0ec3-481a-41cb-8c6f-7fda6b5d1f7a",
+                "items": [
+                    {
+                        "created_at": "2026-12-23 12:35:18",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "0b5e4d82-b70e-46b8-b784-72b107173f68",
+                        "item_list_id": "c77e0ec3-481a-41cb-8c6f-7fda6b5d1f7a",
+                        "name": "Bread",
+                        "position": 1798029301999000,
+                        "updated_at": "2026-12-23 12:35:18"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:18",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "70e67d11-73ca-44cb-b244-6356ddef8f71",
+                        "item_list_id": "c77e0ec3-481a-41cb-8c6f-7fda6b5d1f7a",
+                        "name": "Milk",
+                        "position": 1798029302001000,
+                        "updated_at": "2026-12-23 12:35:18"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:18",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "8c0edb2a-a53d-4097-98bb-e4d6adf419cf",
+                        "item_list_id": "c77e0ec3-481a-41cb-8c6f-7fda6b5d1f7a",
+                        "name": "Eggs",
+                        "position": 1798029304500500,
+                        "updated_at": "2026-12-23 12:35:18"
+                    },
+                    {
+                        "created_at": "2026-12-23 12:35:18",
+                        "deleted_at": null,
+                        "done": false,
+                        "done_at": null,
+                        "id": "f6212471-26fb-4b2a-8479-111812b3e007",
+                        "item_list_id": "c77e0ec3-481a-41cb-8c6f-7fda6b5d1f7a",
+                        "name": "Salted butter",
+                        "position": 1798029307000000,
+                        "updated_at": "2026-12-23 12:35:18"
+                    }
+                ],
+                "name": "Weekly groceries",
+                "progress": {
+                    "done": 0,
+                    "total": 4
+                },
+                "updated_at": "2026-12-23 12:35:18"
+            },
+            "content_type": "application/json",
+            "request": "POST clone",
+            "status": 201
+        },
+        {
+            "body": "",
+            "content_type": null,
+            "request": "DELETE remove an item",
+            "status": 204
+        },
+        {
+            "body": "",
+            "content_type": null,
+            "request": "DELETE remove a list",
+            "status": 204
+        },
+        {
+            "body": [
+                {
+                    "created_at": "2026-12-23 12:34:58",
+                    "deleted_at": null,
+                    "id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                    "items": [
+                        {
+                            "created_at": "2026-12-23 12:34:58",
+                            "deleted_at": null,
+                            "done": false,
+                            "done_at": null,
+                            "id": "db843d9e-3d86-463b-a912-262891c0f28f",
+                            "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                            "name": "Milk",
+                            "position": 1798029302001000,
+                            "updated_at": "2026-12-23 12:35:14"
+                        },
+                        {
+                            "created_at": "2026-12-23 12:34:58",
+                            "deleted_at": null,
+                            "done": false,
+                            "done_at": null,
+                            "id": "56b6f1c5-ddd8-415e-ae8e-0186b1edafdd",
+                            "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                            "name": "Eggs",
+                            "position": 1798029304500500,
+                            "updated_at": "2026-12-23 12:35:09"
+                        },
+                        {
+                            "created_at": "2026-12-23 12:35:04",
+                            "deleted_at": null,
+                            "done": false,
+                            "done_at": null,
+                            "id": "d0d530ad-5499-4acf-8337-78e7968b08bc",
+                            "item_list_id": "800a3fb3-48f2-4548-aa38-3847d93de90f",
+                            "name": "Salted butter",
+                            "position": 1798029307000000,
+                            "updated_at": "2026-12-23 12:35:07"
+                        }
+                    ],
+                    "name": "Weekly groceries",
+                    "progress": {
+                        "done": 0,
+                        "total": 3
+                    },
+                    "updated_at": "2026-12-23 12:35:02"
+                },
+                {
+                    "created_at": "2026-12-23 12:35:18",
+                    "deleted_at": null,
+                    "id": "c77e0ec3-481a-41cb-8c6f-7fda6b5d1f7a",
+                    "items": [
+                        {
+                            "created_at": "2026-12-23 12:35:18",
+                            "deleted_at": null,
+                            "done": false,
+                            "done_at": null,
+                            "id": "0b5e4d82-b70e-46b8-b784-72b107173f68",
+                            "item_list_id": "c77e0ec3-481a-41cb-8c6f-7fda6b5d1f7a",
+                            "name": "Bread",
+                            "position": 1798029301999000,
+                            "updated_at": "2026-12-23 12:35:18"
+                        },
+                        {
+                            "created_at": "2026-12-23 12:35:18",
+                            "deleted_at": null,
+                            "done": false,
+                            "done_at": null,
+                            "id": "70e67d11-73ca-44cb-b244-6356ddef8f71",
+                            "item_list_id": "c77e0ec3-481a-41cb-8c6f-7fda6b5d1f7a",
+                            "name": "Milk",
+                            "position": 1798029302001000,
+                            "updated_at": "2026-12-23 12:35:18"
+                        },
+                        {
+                            "created_at": "2026-12-23 12:35:18",
+                            "deleted_at": null,
+                            "done": false,
+                            "done_at": null,
+                            "id": "8c0edb2a-a53d-4097-98bb-e4d6adf419cf",
+                            "item_list_id": "c77e0ec3-481a-41cb-8c6f-7fda6b5d1f7a",
+                            "name": "Eggs",
+                            "position": 1798029304500500,
+                            "updated_at": "2026-12-23 12:35:18"
+                        },
+                        {
+                            "created_at": "2026-12-23 12:35:18",
+                            "deleted_at": null,
+                            "done": false,
+                            "done_at": null,
+                            "id": "f6212471-26fb-4b2a-8479-111812b3e007",
+                            "item_list_id": "c77e0ec3-481a-41cb-8c6f-7fda6b5d1f7a",
+                            "name": "Salted butter",
+                            "position": 1798029307000000,
+                            "updated_at": "2026-12-23 12:35:18"
+                        }
+                    ],
+                    "name": "Weekly groceries",
+                    "progress": {
+                        "done": 0,
+                        "total": 4
+                    },
+                    "updated_at": "2026-12-23 12:35:18"
+                }
+            ],
+            "content_type": "application/json",
+            "request": "GET lists, after the removals",
+            "status": 200
+        },
+        {
+            "body": {
+                "errors": {
+                    "name": [
+                        "A list needs a name."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST create: no name",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "name": [
+                        "A list needs a name."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST create: blank name",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "name": [
+                        "A name can be at most 255 characters."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST create: name too long",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "name": [
+                        "A name must be plain text."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST create: name not plain text",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "items.1.name": [
+                        "An item needs a name."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST create: item without a name",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "body": [
+                        "The request body must be a JSON object."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST create: body not an object",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "items": [
+                        "Items must be a list of entries, each with a name."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST create: items an object",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "items": [
+                        "Too many items for a form submission; send the list as JSON."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST create: form at max_input_vars",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "items": [
+                        "The same item is listed more than once."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "PUT save: item listed twice",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "name": [
+                        "An item needs a name."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST add: no name",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "name": [
+                        "An item needs a name."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST add: name only in the query string",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "name": [
+                        "A name can be at most 255 characters."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "PATCH rename: name too long",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "body": [
+                        "The request body must be a JSON object."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "PATCH rename: body not an object",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "place": [
+                        "Say where the item goes: \"to\" with \"first\" or \"last\", or \"before\" or \"after\" with the id of another item of this list."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST move: no place",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "place": [
+                        "Say where the item goes: \"to\" with \"first\" or \"last\", or \"before\" or \"after\" with the id of another item of this list."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST move: two places",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "place": [
+                        "Say where the item goes: \"to\" with \"first\" or \"last\", or \"before\" or \"after\" with the id of another item of this list."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST move: unknown place",
+            "status": 400
+        },
+        {
+            "body": {
+                "errors": {
+                    "body": [
+                        "The request body must be a JSON object."
+                    ]
+                }
+            },
+            "content_type": "application/json",
+            "request": "POST move: body not an object",
+            "status": 400
+        },
+        {
+            "body": {
+                "message": "No list with this id."
+            },
+            "content_type": "application/json",
+            "request": "GET show: no such list",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No list with this id."
+            },
+            "content_type": "application/json",
+            "request": "PUT save: no such list",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No list with this id."
+            },
+            "content_type": "application/json",
+            "request": "DELETE remove: no such list",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No list with this id."
+            },
+            "content_type": "application/json",
+            "request": "DELETE remove: a removed list",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No list with this id."
+            },
+            "content_type": "application/json",
+            "request": "POST clone: no such list",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No list with this id."
+            },
+            "content_type": "application/json",
+            "request": "POST add: no such list",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No item with this id in this list."
+            },
+            "content_type": "application/json",
+            "request": "PATCH rename: no such item",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No item with this id in this list."
+            },
+            "content_type": "application/json",
+            "request": "DELETE remove: no such item",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No item with this id in this list."
+            },
+            "content_type": "application/json",
+            "request": "DELETE remove: a removed item",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "The item to move next to is not in this list."
+            },
+            "content_type": "application/json",
+            "request": "POST move: no such neighbour",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No item with this id in this list."
+            },
+            "content_type": "application/json",
+            "request": "POST move: no such item",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No item with this id in this list."
+            },
+            "content_type": "application/json",
+            "request": "POST check: no such item",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No item with this id in this list."
+            },
+            "content_type": "application/json",
+            "request": "POST uncheck: no such item",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No list with this id."
+            },
+            "content_type": "application/json",
+            "request": "POST check: no such list",
+            "status": 404
+        },
+        {
+            "body": {
+                "message": "No list with this id."
+            },
+            "content_type": "application/json",
+            "request": "POST uncheck all: no such list",
+            "status": 404
+        }
+    ],
+    "captured_on": "11.57.2"
+}
